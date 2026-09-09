@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
- T-Book 기출 — 경찰 승진시험 기출 「출제자의 손 읽기」
- 단일 파일. 서버 0. 외부 요청 0 (CSP connect-src 'none'). 문항 원문은 싣지 않는다(경찰청 저작물) — 요지 재구성·정답·지문 판정·출제자의 손·실무 연결은 전부 자체 작성.
- 저장소 340patrolman/tbook-exam · 본체 T-Book(traffic-app)의 확장판. 저장은 localStorage 「te_」 접두어만 쓴다(T-Book 의 tb_ 와 섞지 않는다).
- 규칙: 빌드 도구 없음 · 외부 폰트·CDN 없음 · 판례 번호는 대조한 것만 [확인], 나머지 [미확인] — 지어내지 않는다.
+ T-Book 기출 — 경찰 승진시험 「출제자의 손 읽기」
+ 단일 파일. 서버 0. 외부 요청 0 (CSP connect-src 'none'). 풀이 기록은 이 기기 localStorage 「te_」 접두어에만.
+ 문항 원문은 싣지 않는다(경찰청 저작물). 발문·선택지는 쟁점만 남긴 재구성이고, 해설·판정·독해·암기·법이해·실무연결은 전부 자체 작성이다.
+ 저장소 340patrolman/tbook-exam · 본체 T-Book(traffic-app)의 확장판.
+ 규칙: 빌드 도구 없음 · 외부 폰트·CDN 없음 · 사건번호·조문번호는 대조한 것만 [확인], 나머지는 [미확인] — 지어내지 않는다.
 -->
 <html lang="ko">
 <head>
@@ -11,121 +12,932 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#002366">
-<title>T-Book 기출 v0.1 — 승진시험 출제자의 손 읽기</title>
+<title>T-Book 기출 v0.2 — 승진시험 출제자의 손 읽기</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f4f6fa;--card:#ffffff;--ink:#0a1931;--dim:#4b5a70;--line:#d9dfe8;--accent:#002366;--gold:#b8924b;--ok:#15803d;--okbg:#ecfdf3;--warn:#b45309;--warnbg:#fff7e6;--info:#1d4ed8;--infobg:#eef4ff;--danger:#b91c1c;--dangerbg:#fef2f2;--tag:#e8edf5}
-body[data-theme='dark']{--bg:#0f1524;--card:#161f30;--ink:#e6ecf5;--dim:#9fb0c8;--line:#2a3550;--accent:#8ba4cf;--gold:#d4a85c;--ok:#4ade80;--okbg:#0f2a1a;--warn:#fbbf24;--warnbg:#2a2110;--info:#93c5fd;--infobg:#111c33;--danger:#f87171;--dangerbg:#2a1616;--tag:#243049}
-*{box-sizing:border-box}
+:root{
+ --bg:#eef1f6;--card:#fff;--ink:#0a1931;--dim:#54627a;--faint:#8494ab;--line:#dde3ec;--line2:#eaeef4;
+ --navy:#002366;--navy2:#1f4fa8;--gold:#a9812f;
+ --ok:#15803d;--okbg:#eefaf1;--okln:#9fd8b4;
+ --no:#b3261e;--nobg:#fdf0ef;--noln:#efb2ad;
+ --warn:#8a5a06;--warnbg:#fff8e8;--warnln:#f0d79a;
+ --info:#14448f;--infobg:#eef4ff;--infoln:#bcd0f2;
+ --tag:#eaeef6;--sh:0 1px 2px rgba(10,25,49,.06);--sh2:0 6px 18px rgba(10,25,49,.10);
+}
+body[data-theme='dark']{
+ --bg:#0d1220;--card:#151d2e;--ink:#e7edf6;--dim:#a2b1c8;--faint:#7b8aa3;--line:#28324a;--line2:#1e2739;
+ --navy:#8fb0e6;--navy2:#3f6fd0;--gold:#d4a85c;
+ --ok:#5ddc93;--okbg:#0f2a1c;--okln:#1f5c3c;
+ --no:#ff8b83;--nobg:#2a1614;--noln:#6b2c26;
+ --warn:#f0c060;--warnbg:#2a2110;--warnln:#5c4715;
+ --info:#93c5fd;--infobg:#101d34;--infoln:#25406e;
+ --tag:#222d43;--sh:none;--sh2:0 8px 22px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:16px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
-.top{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px;padding-top:calc(10px + env(safe-area-inset-top))}
-.top b{font-size:17px;letter-spacing:-.3px}.top small{opacity:.85;font-size:12px}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.62;
+ font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+ padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+b,strong{font-weight:800}
+
+/* ── 상단 막대 ─────────────────────────────── */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;
+ padding:calc(9px + env(safe-area-inset-top)) 12px 9px;display:flex;align-items:center;gap:8px}
+body[data-theme='dark'] .top{background:#101a2e;border-bottom:1px solid var(--line)}
+.top .ttl{font-size:15.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+.top .sub{font-size:11px;opacity:.8;font-weight:700;white-space:nowrap}
 .top .sp{flex:1}
-.tbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
-.wrap{max-width:720px;margin:0 auto;padding:12px 12px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
-.box{border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.7;margin-top:8px}
-.ok{background:var(--okbg);color:var(--ink);border-left:4px solid var(--ok)}.warn{background:var(--warnbg);border-left:4px solid var(--warn)}.info{background:var(--infobg);border-left:4px solid var(--info)}.dg{background:var(--dangerbg);border-left:4px solid var(--danger)}
-input.q{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;margin:6px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.cnt{font-size:12.5px;color:var(--dim);font-weight:700;margin:4px 2px}
-details.it{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 8px;padding:0 12px}
-details.it>summary{list-style:none;cursor:pointer;padding:11px 0;display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:15px;line-height:1.45}
-details.it>summary::-webkit-details-marker{display:none}
-details.it>summary .tag{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--dim);background:var(--tag);border-radius:7px;padding:2px 7px;margin-top:3px;white-space:nowrap}
-details.it>summary .st{flex:0 0 auto;font-size:12px;margin-top:3px}
-.body{padding:2px 0 12px;font-size:14px}
-.qz{font-size:14.5px;line-height:1.75}
-.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
-.opt{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 0;font-size:16px;font-weight:800;cursor:pointer}
-.opt.pick{background:var(--accent);color:#fff;border-color:var(--accent)}
-.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ink)}.opt.wrong{background:var(--dangerbg);border-color:var(--danger)}
-.jd div{margin:3px 0}
-.src{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
-.link{display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--accent);font-weight:800;font-size:13.5px;text-align:center;text-decoration:none}
-.stat{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);font-weight:700}
-.stat b{color:var(--ink)}
-.foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.7}
+.tb{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:9px;
+ padding:6px 10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tb:active{opacity:.7}
+.tb.on{background:#fff;color:var(--navy);border-color:#fff}
+body[data-theme='dark'] .tb.on{background:var(--navy);color:#0d1220}
+
+/* ── 진행 띠 ───────────────────────────────── */
+.pg{position:sticky;top:0;z-index:19;background:var(--card);border-bottom:1px solid var(--line);
+ padding:7px 12px;display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:800;color:var(--dim)}
+.pg .bar{flex:1;height:6px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:40px}
+.pg .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--navy2),var(--navy));transition:width .28s ease}
+body[data-theme='dark'] .pg .bar i{background:linear-gradient(90deg,#3f6fd0,#8fb0e6)}
+.pg .n{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.pg .sc{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg .sc .o{color:var(--ok)} .pg .sc .x{color:var(--no)}
+
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin:0 0 10px;box-shadow:var(--sh)}
+
+/* ── 알림 상자 ─────────────────────────────── */
+.box{border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.72;margin:8px 0 0;border-left:4px solid}
+.box:first-child{margin-top:0}
+.box.ok{background:var(--okbg);border-color:var(--ok)}
+.box.no{background:var(--nobg);border-color:var(--no)}
+.box.wn{background:var(--warnbg);border-color:var(--warn)}
+.box.if{background:var(--infobg);border-color:var(--info)}
+.box.gy{background:var(--tag);border-color:var(--faint)}
+
+/* ── 필터 ─────────────────────────────────── */
+.q{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);
+ color:var(--ink);font-size:15px;font-family:inherit}
+.q:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:999px;
+ padding:6px 11px;font-size:12.5px;font-weight:800;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+body[data-theme='dark'] .chip.on{background:var(--navy);color:#0d1220}
+.cnt{font-size:12px;color:var(--dim);font-weight:800;margin:9px 2px 0}
+
+/* ── 문항(풀이 모드) ───────────────────────── */
+.qh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.qh .no{font-size:11px;font-weight:900;color:var(--dim);background:var(--tag);border-radius:7px;padding:3px 8px;
+ font-variant-numeric:tabular-nums}
+.qh .tp{font-size:11px;font-weight:900;color:var(--navy2);background:var(--infobg);border:1px solid var(--infoln);
+ border-radius:7px;padding:2px 7px}
+.qh .tr{font-size:11px;font-weight:900;color:var(--warn);background:var(--warnbg);border:1px solid var(--warnln);
+ border-radius:7px;padding:2px 7px}
+.topic{font-size:12.5px;font-weight:800;color:var(--dim);letter-spacing:-.2px;margin-bottom:6px}
+.ask{font-size:16.5px;font-weight:800;line-height:1.6;letter-spacing:-.3px;margin:0 0 4px}
+.ask u{text-decoration:none;border-bottom:2.5px solid var(--no);font-weight:900;padding-bottom:1px}
+.askn{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:11px}
+
+/* 개수·조합 문제의 ㉠~㉤ 보기 상자 */
+.bx{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin:11px 0 0;background:var(--tag);
+ display:flex;flex-direction:column;gap:7px;font-size:13.6px;line-height:1.78;letter-spacing:-.15px}
+.bx>div{display:flex;gap:8px}
+.bx>div>span:first-child{flex:0 0 auto;font-weight:900;color:var(--dim)}
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+ background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+ font-size:14.2px;line-height:1.66;color:var(--ink);font-family:inherit;letter-spacing:-.2px;
+ transition:border-color .13s ease,background .13s ease}
+.opt:active{transform:scale(.995)}
+.opt .k{flex:0 0 auto;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);
+ display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:var(--dim);margin-top:1px}
+.opt .v{flex:1 1 0%;min-width:0}
+.opt:hover{border-color:var(--navy2)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--nobg);border-color:var(--no)}
+.opt.wrong .k{background:var(--no);border-color:var(--no);color:#fff}
+.opt.dim{opacity:.52}
+.opt[disabled]{cursor:default}
+.opt .tick{flex:0 0 auto;font-size:14px;font-weight:900;margin-top:2px}
+.opt.right .tick{color:var(--ok)} .opt.wrong .tick{color:var(--no)}
+
+.verdict{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:11px 12px;border-radius:12px;
+ font-size:14.5px;font-weight:900;letter-spacing:-.2px}
+.verdict.o{background:var(--okbg);color:var(--ok);border:1px solid var(--okln)}
+.verdict.x{background:var(--nobg);color:var(--no);border:1px solid var(--noln)}
+.verdict .em{font-size:19px}
+.verdict small{font-weight:800;font-size:12px;color:var(--dim);margin-left:auto;white-space:nowrap}
+
+/* ── 해설 ─────────────────────────────────── */
+.sec{border:1px solid var(--line);border-radius:12px;margin:9px 0 0;background:var(--card);overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:13.5px;font-weight:900;
+ display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:'▾';margin-left:auto;font-size:12px;color:var(--faint);transition:transform .16s}
+.sec[open]>summary::after{transform:rotate(180deg)}
+.sec>summary .ic{font-size:15px}
+.sec>summary .hint{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:0}
+.sec .in{padding:0 13px 12px;font-size:13.8px;line-height:1.85;letter-spacing:-.1px}
+.sec .in p{margin:0 0 9px}
+.sec .in p:last-child{margin-bottom:0}
+.sec.hl{border-color:var(--navy2)}
+.jd{display:flex;flex-direction:column;gap:7px}
+.jd .row{display:flex;gap:9px;font-size:13.6px;line-height:1.75;padding:8px 10px;border-radius:9px;background:var(--tag)}
+.jd .row.x{background:var(--nobg)}
+.jd .row .k{flex:0 0 auto;font-weight:900;color:var(--dim)}
+.jd .row.x .k{color:var(--no)}
+.jd .row .t{flex:1 1 0%;min-width:0}
+mark{background:#fff2a8;color:inherit;padding:0 2px;border-radius:3px;font-weight:800}
+body[data-theme='dark'] mark{background:#54460f;color:#ffe9a3}
+.kw{font-weight:900;color:var(--no);border-bottom:2px solid var(--noln)}
+body[data-theme='dark'] .kw{border-bottom-color:#6b2c26}
+.src{font-size:11.5px;color:var(--dim);line-height:1.7;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.badge{display:inline-block;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 6px;margin-right:4px}
+.badge.c{background:var(--okbg);color:var(--ok);border:1px solid var(--okln)}
+.badge.p{background:var(--infobg);color:var(--info);border:1px solid var(--infoln)}
+.badge.u{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnln)}
+
+/* ── 아래 버튼 ─────────────────────────────── */
+.nav{display:flex;gap:8px;margin:12px 0 4px}
+.btn{flex:1 1 0%;padding:13px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);
+ color:var(--ink);font-size:14.5px;font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:-.2px}
+.btn:active{opacity:.75}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+body[data-theme='dark'] .btn.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.btn.sm{flex:0 0 auto;padding:13px 16px}
+.btn[disabled]{opacity:.4;cursor:default}
+a.link{display:block;text-align:center;text-decoration:none;margin-top:9px;padding:11px;border-radius:11px;
+ border:1px solid var(--line);color:var(--navy2);font-weight:900;font-size:13.5px;background:var(--card)}
+
+/* ── 읽기 모드 목록 ────────────────────────── */
+.it{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:0 0 8px;padding:0 12px;box-shadow:var(--sh)}
+.it>summary{list-style:none;cursor:pointer;padding:11px 0;display:flex;gap:8px;align-items:flex-start;
+ font-weight:800;font-size:14.5px;line-height:1.5;letter-spacing:-.2px}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary .tag{flex:0 0 auto;font-size:10.5px;font-weight:900;color:var(--dim);background:var(--tag);
+ border-radius:6px;padding:2px 6px;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it>summary .mk{flex:0 0 auto;margin-top:2px;font-size:13px}
+.it .body{padding:1px 0 12px}
+
+.foot{font-size:11px;color:var(--faint);text-align:center;margin:20px 0 8px;line-height:1.8}
+.foot a{color:var(--navy2)}
 .hide{display:none!important}
-@media (max-width:380px){.opts{gap:4px}.opt{font-size:15px}}
+@media (max-width:360px){ .ask{font-size:15.5px} .opt{font-size:13.6px} }
 </style>
 </head>
 <body>
-<div class="top"><b>📝 T-Book 기출</b><small>출제자의 손 읽기</small><span class="sp"></span><button class="tbtn" id="btnTheme" title="낮/밤">🌙</button><button class="tbtn" id="btnMode" title="풀이 모드">풀이</button></div>
+<div class="top">
+ <span class="ttl">📝 T-Book 기출</span><span class="sub" id="subttl"></span>
+ <span class="sp"></span>
+ <button class="tb" id="bMode">풀이</button>
+ <button class="tb" id="bTheme" title="낮/밤">🌙</button>
+</div>
+<div class="pg" id="pg"></div>
 <div class="wrap">
-<div class="card">
- <div class="box info" style="margin-top:0"><b>문항 원문은 싣지 않습니다</b>(경찰청 저작물). 각 문항을 <b>요지 재구성 · 정답 · 지문 판정 · 출제자의 손(함정 유형) · 실무 연결</b>로 다시 썼습니다. 풀이 모드에서는 ①~④를 먼저 고른 뒤 정답이 열립니다. 고른 기록은 이 기기 안에만 남습니다(외부 전송 0).</div>
- <div class="box warn">근거 표기 — <b>[확인]</b> 국가법령정보센터·판례 원문 대조 / <b>[일부]</b> 일부 지문만 / <b>[미확인]</b> 통설 기준(대조 전). 답안·수사서류에 인용하기 전에는 원문을 봅니다. 함정 유형 T1~T10은 맨 아래 설명.</div>
- <input class="q" id="q" placeholder="🔍 쟁점·조문·키워드 (예: 개인형 이동장치, 음주측정, 전원합의체)">
- <div class="chips" id="fyear"></div>
- <div class="chips" id="fsub"></div>
- <div class="chips" id="fetc"><span class="chip" data-etc="traffic">🚦 교통만</span><span class="chip" data-etc="wrong">❌ 내가 틀린 것</span><span class="chip" data-etc="todo">⬜ 안 푼 것</span><span class="chip" data-etc="chk">✅ [확인]만</span></div>
- <div class="stat" id="stat"></div>
- <div class="cnt" id="cnt"></div>
-</div>
-<div id="list"></div>
-<div class="card" id="legend">
- <b>함정 유형</b>
- <div class="box info" style="font-size:12.5px"><b>T1</b> 주어 바꾸기 · <b>T2</b> 숫자·기간·기산점 · <b>T3</b> 단서·예외 지우기 · <b>T4</b> 재량↔기속 · <b>T5</b> 판례 결론·조건절 반전 · <b>T6</b> 개념·학자 짝 바꾸기 · <b>T7</b> 순서·연도 · <b>T8</b> 포함↔제외 · <b>T9</b> 기관↔부서장 · <b>T10</b> 소속 법률 바꾸기</div>
- <div class="box ok" style="font-size:12.5px"><b>읽는 법</b> — 「가장 적절하지 <u>않은</u> 것」은 4개 중 3개가 원문 복사본이다. 한 단어를 찾는다. 숫자·주체·「다만」·「할 수 있다/하여야 한다」에 밑줄. 개수 문제는 항목마다 O/X를 적고 센다. 판례 지문은 결론보다 「~없는 한」 같은 조건절을 본다.</div>
-</div>
-<div class="foot" id="foot"></div>
+ <div id="app"></div>
+ <div class="foot" id="foot"></div>
 </div>
 <script>
-/* v21.91 — 승진시험 기출 쟁점 데이터. 문항 원문은 싣지 않는다(경찰청 저작물). 요지 재구성·정답·지문 판정·출제자의 손·실무 연결은 전부 자체 작성(지식베이스/09_승진기출).
-   chk: '확인' = 국가법령정보센터·판례 원문 대조 / '일부' = 일부 지문만 대조 / '미확인' = 통설 기준(대조 전). 사건번호·조문번호는 지어내지 않는다.
-   tr: true = 교통 관련. go: 눌러서 갈 앱 화면 {g:그룹, p:화면, q:검색어}. */
 const EXAM_ITEMS = [
- {id:"2026-실무-01",y:2026,s:"실무종합",n:1,topic:"경찰의 분류 — 보안경찰·협의의 행정경찰",q:"국가경찰의 관료주의화, 보안경찰의 정의와 예시(교통·산림·건축), 행정경찰과 형식적 의미의 경찰, 예방·진압경찰 구분 기준, 평시경찰 정의 — 옳은 것은 몇 개인가.",ans:"③ 3개",jd:["㉠ O — 국가경찰은 관료주의화·봉사 저해 우려","㉡ X — 「다른 행정에 부수」는 협의의 행정경찰(산림·건축·위생). 교통경찰은 독립 작용인 보안경찰. 이름·정의·예시가 서로 안 맞음","㉢ X — 행정경찰은 실질적 의미의 경찰과 일치(형식적 ×)","㉣ O 발동 시점 기준 · ㉤ O"],trap:"T6 개념 짝 바꾸기",ai:"교통경찰관이 「교통경찰 = 보안경찰」만 확인하고 O로 넘어가게 짠 지문. 분류 문제는 이름·정의·예시 세 칸을 따로 대조한다. 하나라도 어긋나면 X.",prac:"교통경찰 = 보안경찰 = 다른 행정에 붙어 가는 작용이 아니라 그 자체가 목적인 작용. 도로과 협조 업무와 고유 작용이 갈리는 지점.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-02",y:2026,s:"실무종합",n:2,topic:"위험 개념 — 오상위험과 추상적 위험",q:"공법규범 위반=공공안녕 위험, 공공질서의 상대성, 「외관·혐의가 정당화되지 않는데 경찰이 잘못 추정한 경우」의 이름, 사유재산·무형권리 보호 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 정당화되지 않는 잘못된 추정은 오상위험(추정적 위험). 추상적 위험이 아님","④ O — 보충적으로 보호"],trap:"T6",ai:"구별 기준은 「경찰 판단이 사후에도 정당화되는가」. 외관상 위험=정당화됨(적법), 오상위험=정당화 안 됨(위법). 지문 ③은 「정당화되지 않음에도」라고 스스로 답을 말해 놓고 이름만 틀림.",prac:"음주 의심 신고 → 멀쩡한 사람. 신고·정황이 합리적이면 외관상 위험(적법), 정황 없이 붙잡았으면 오상위험. 33번 판례 ④와 같은 뿌리.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-03",y:2026,s:"실무종합",n:3,topic:"갑오개혁 이후 경찰사 — 경부 체제",q:"경무청 신설, 경부 체제에서 총순의 관찰사 보좌와 이원 체제, 1896 헌병대 주둔, 행정경찰장정 — 가장 적절하지 않은 것.",ans:"②",jd:["① O 경무청관제직장(1894)","② X — 총순이 관찰사를 보좌한 것은 이원 체제 「유지」. 「타파」가 아님","③ O","④ O 행정경찰규칙+위경죄즉결례"],trap:"T5 평가어 반전",ai:"사실(보좌)은 맞게 쓰고 평가어(타파)만 바꿈. 「보좌케 하여 → 타파」는 논리가 안 맞는다. 역사 지문은 평가어를 의심.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-04",y:2026,s:"실무종합",n:4,topic:"미군정기 경찰 — 악법 폐지 연도",q:"포고 제1호 현상유지, 1946.1.16 경무부 격상, 위생사무 이관·경제/고등경찰 폐지, 1945년 정치범처벌법·치안유지법·보안법 폐지 — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 1945년(군정법령 11호) 폐지는 정치범처벌법·치안유지법·예비검속법. 보안법은 1948년(법령 183호)"],trap:"T7 연도 섞기",ai:"둘은 맞고 하나를 끼운 「2+1」. 목록형 지문은 항목마다 연도를 붙여 외운다.",src:"교과서 정설(법령번호 미대조)",chk:"미확인"},
- {id:"2026-실무-05",y:2026,s:"실무종합",n:5,topic:"국가경찰위원회 — 소속과 사무",q:"7명 구성·상임 정무직, 위원회 사무 수행 기관, 법관 2명, 임명 절차 — 가장 적절하지 않은 것.",ans:"②",jd:["① O 경찰법 §7","② X — 사무는 경찰청에서 수행(§11①). 행안부 아님","③ O §8③","④ O §8① 행안부장관 제청→총리→대통령"],trap:"T1 주어 바꾸기",ai:"위원회는 행안부「에」 두고(§7①), 사무는 경찰청「에서」 한다(§11①). 조사 하나 차이. 소속과 사무 수행을 한 쌍으로.",src:"경찰법 §7·§8·§11",chk:"확인"},
- {id:"2026-실무-06",y:2026,s:"실무종합",n:6,topic:"국가수사본부장 외부 임용 자격",q:"수사업무 10년+고위공무원단 등, 변호사+법률사무 10년, 조교수 이상 10년의 분야, 경력 합산 15년 — 가장 적절하지 않은 것.",ans:"③",jd:["① O §16⑥1","② O §16⑥3","③ X — 조교수 10년의 분야는 법률학·경찰학 둘뿐. 「행정학」 추가","④ O §16⑥5"],trap:"T8 추가형",ai:"열거 조문은 「몇 개인가」까지 외운다. 4호는 두 분야, 지문은 세 분야.",src:"경찰법 §16⑥",chk:"확인"},
- {id:"2026-실무-07",y:2026,s:"실무종합",n:7,topic:"경과(經過) — 특수경과·전과",q:"특수경과의 종류(운전·항공·정보통신?), 비상시 경과 신설 가능 여부, 일반경과로의 전과 예외를 정하는 사람, 신규채용 경과 — 가장 적절한 것.",ans:"④",jd:["① X — 특수경과는 항공·정보통신뿐. 운전경과는 2016.12.30 삭제(임용령 §3①)","② X — 폐지·병합 「또는 신설」 가능(§3④)","③ X — 「경찰청장」이 정하는 사유(시행규칙 §27①). 행안부장관 아님","④ O 신규채용 일반경과, 분야 채용자는 해당 경과"],trap:"T8·T1 복합",ai:"「가장 적절한 것」이라 셋을 비틀었다. 삭제된 조문은 「삭제된 사실」 자체를 외운다.",src:"경찰공무원 임용령 §3 · 임용령 시행규칙 §27",chk:"일부"},
- {id:"2026-실무-08",y:2026,s:"실무종합",n:8,topic:"승진 — 전사·순직자 승진일",q:"전사·순직 시 승진일(사망일 전날/다음 날), 근속승진 정원 특례, 총경 이하 승진대상자 명부, 실증 승진 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 사망일의 「전날」을 승진일로 본다. 「다음 날」 아님","② O 경찰공무원법 §16②","③ O §15③","④ O §15①"],trap:"T2 시점",ai:"순직자를 「살아 있는 상태로 승진」시켜 예우하는 취지 → 전날. 취지를 붙이면 「다음 날」이 이상하게 읽힌다.",src:"경찰공무원법 §15·§16(특례 조문번호 미확인)",chk:"일부"},
- {id:"2026-실무-09",y:2026,s:"실무종합",n:9,topic:"경찰법의 법원 — 조례 제정 주체",q:"국제법규 효력, 법규명령·위임명령 정의, 조례 제정 주체(지자체/지자체장) — 가장 적절하지 않은 것.",ans:"④",jd:["① O 헌법 §6","② O","③ O","④ X — 조례 제정 주체는 「지방자치단체」(지방자치법 §28①). 「의 장」 세 글자가 붙음"],trap:"T1",ai:"조례는 의회 의결 사항이니 단체장이 제정 주체일 수 없다. 규칙(§29)은 단체장. 조례↔규칙 주체를 한 쌍으로.",src:"지방자치법 §28①",chk:"확인"},
- {id:"2026-실무-10",y:2026,s:"실무종합",n:10,topic:"행정기본법 §37 처분의 재심사",q:"재심사 대상에 제재처분·행정상 강제 포함 여부, 중과실 없이 주장 못 한 경우, 안 날 60일/처분일 5년, 유지 결과 불복 불가 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 제재처분·행정상 강제는 「제외」(§37① 괄호). 「포함」으로 뒤집음","② O §37②","③ O §37③","④ O §37⑤"],trap:"T8 제외→포함",ai:"괄호 안 문구는 눈이 건너뛴다. 괄호 안에 「제외」가 있으면 반드시 반전 문제로 나온다.",prac:"면허취소·정지 같은 제재처분은 재심사 대상이 아니다. 민원인이 재심사를 요구하면 이 조문으로 답한다.",src:"행정기본법 §37",chk:"확인"},
- {id:"2026-실무-11",y:2026,s:"실무종합",n:11,tr:true,topic:"경직법 §4 보호조치 — 3호 단서",q:"피구호자 판단 기준(경찰관 평균인), 미아·병자·부상자가 구호를 거절해도 보호조치 가능한지, 주취자 보호조치=즉시강제, 긴급구호요청=치료위임계약? — 가장 적절하지 않은 것.",ans:"②",jd:["① O 대법원 2012.12.13. 2012도11162","② X — 3호(미아·병자·부상자)는 「본인이 구호를 거절하는 경우는 제외」(§4①3 단서)","③ O 즉시강제(2012도11162)","④ O 치료위임계약 아님(대법원 1994.2.22. 93다4472)"],trap:"T3 단서 지우기",ai:"세 호 중 3호에만 단서가 있다. 1·2호는 「위해」가 전제라 강제 가능, 3호는 「보호자 부재」가 전제라 의사에 반해 못 한다. 차이를 알면 단서가 왜 3호에만 붙는지 보인다.",prac:"취객 「안 가」 → 1호, 강제 가능. 다친 사람 「병원 안 가요」 → 3호 단서, 강제 불가 → 거절 사실 기록·연고자 연락. 33번 ④(보호조치 후 측정)와 세트.",src:"경직법 §4① · 2012도11162 · 93다4472",chk:"확인",go:{g:"ref",p:"laws",q:"보호조치"}},
- {id:"2026-실무-12",y:2026,s:"실무종합",n:12,tr:true,topic:"바디캠(경찰착용기록장치) 사용 요건 — 교통단속 현장의 단서",q:"범행 중·직전·직후+긴급성, 대상자 동의, 「교통법규 위반 단속 현장에서 긴급 증거수집 또는 현장 기록」, 대테러활동 — 가장 적절하지 않은 것.",ans:"③",jd:["① O 경직법 §10의5①2","② O §10의5①4","③ X — 교통단속 현장은 대통령령 §2 3호 가목인데, 단서로 「가목(교통)·다목(집회)은 범죄수사를 위한 긴급 증거수집만」 해당. 「현장 기록이 필요한 경우」는 빠짐","④ O 대통령령 §2 4호 나목"],trap:"T3 단서 지우기 · 2024 신설",ai:"2024.1.30 신설 법조문+2025 대통령령을 같이 봐야 풀린다. 일상 단속·집회를 상시 촬영하는 감시 도구로 쓰지 말라는 취지가 단서에 있다.",prac:"교통단속 현장 바디캠은 「범죄수사용 긴급 증거수집」일 때만. 음주·무면허·난폭 같은 범죄 단속은 된다. 단순 범칙행위 현장을 기록용으로 상시 촬영하는 건 이 조문 밖. 폭언·폭행 우려(대통령령 1호)는 별도 근거.",src:"경직법 §10의5 · 경찰착용기록장치 운영 등에 관한 규정 §2",chk:"확인"},
- {id:"2026-실무-13",y:2026,s:"실무종합",n:13,topic:"손실보상 — 결정기간·산입·각하",q:"청구권 시효(안 날 3년/발생 5년), 60일 결정+20일 1회 연장, 보완기간 산입 여부, 같은 원인 재청구 처리(기각/각하) — 옳은 것 개수.",ans:"② 2개",jd:["㉠ O 경직법 §11의2","㉡ O 시행령 §10④","㉢ X — 보완 기간은 산입하지 않는다(§10⑤)","㉣ X — 「각하」한다(§10⑥). 기각 아님"],trap:"T8·T6",ai:"각하=본안 판단 전 문 닫기, 기각=본안 보고 안 줌. 이미 결정받은 청구는 본안을 다시 볼 이유가 없으니 각하. 논리로 풀면 외울 게 없다. 2025.4.29 개정 최신 조문.",src:"경직법 §11의2 · 시행령 §10④~⑥",chk:"확인"},
- {id:"2026-실무-14",y:2026,s:"실무종합",n:14,topic:"조직편성 원리 — 통솔범위",q:"분업 원리, 단순반복업무와 전문사무의 통솔범위, 계층제 단점, 무니의 조정 제1원리 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 단순반복업무는 통솔범위가 넓고 전문사무는 좁다. 반대로 씀","③ O","④ O"],trap:"T5 상식 반전",ai:"일이 단순하면 한 사람이 많이 관리할 수 있다. 상식을 뒤집은 지문은 상식으로 잡는다.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-15",y:2026,s:"실무종합",n:15,topic:"공문서 — 공고문서 효력 발생 시기",q:"지시문서 종류, 결재로 성립, 도달로 효력, 공고문서 효력 발생(있은 날/다음 날부터 5일) — 가장 적절하지 않은 것.",ans:"④",jd:["① O 규정 §4 2호","② O §6①","③ O §6②","④ X — 「고시·공고가 있은 날부터 5일이 경과한 때」(§6③). 「다음 날부터」 아님"],trap:"T2 기산점",ai:"기간 지문은 기산점·기간·만료 셋을 따로 본다. 여기서는 기산점.",src:"행정업무의 운영 및 혁신에 관한 규정 §4·§6",chk:"확인"},
- {id:"2026-실무-16",y:2026,s:"실무종합",n:16,topic:"행정절차법 — 규율 대상에 행정조사가 있는가",q:"규율 절차 목록(처분·신고·입법예고·행정조사?), 정보통신망 송달 동의, 지정 컴퓨터 입력 시 도달, 입법예고 40일/20일 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 행정조사절차는 행정절차법에 없다(행정조사기본법). 있는 것: 처분·신고·확약·위반사실공표·행정계획·입법예고·행정예고·행정지도","② O §14③","③ O §15②","④ O §43"],trap:"T10 소속 법률 바꾸기",ai:"이름이 비슷한 절차를 목록에 슬쩍 넣는다. 법의 목차를 외운다.",src:"행정절차법 §14·§15·§43",chk:"확인"},
- {id:"2026-실무-17",y:2026,s:"실무종합",n:17,topic:"경찰 감찰 규칙 — 보고 상대",q:"관할구역 안 활동 원칙, 감찰 결과 보고 상대(기관장/감찰부서장), 민원 2개월 처리, 수사개시 통보 시 절차 중지 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 보고 상대는 「소속 경찰기관의 장」. 감찰부서장으로 격을 내림","③ O","④ O"],trap:"T9 격 낮추기",ai:"결재선 지문은 「누구에게」를 본다. 훈령 원문은 이 작업에서 못 열었다 → 검수 대상.",src:"경찰 감찰 규칙(원문 미대조)",chk:"미확인"},
- {id:"2026-실무-18",y:2026,s:"실무종합",n:18,topic:"청탁금지법 — 외부강의 사례금 상한의 대상",q:"공직자등 개념, 1회 100만/연 300만, 학교 교직원 사례금 상한 40만?, 부정청탁 수행 2년/2천만 — 가장 적절하지 않은 것.",ans:"③",jd:["① O §2","② O §8①","③ X — 각급 학교장·교직원·학교법인 임직원은 시간당 100만 원. 40만 원은 공무원·공직유관단체 기준(시행령 별표2)","④ O §22②"],trap:"T2·T6 대상 바꿔치기",ai:"금액 지문은 「얼마」보다 「누구에게」를 먼저 본다.",src:"청탁금지법 §8·§22(확인) · 시행령 별표2 금액(미확인)",chk:"일부"},
- {id:"2026-실무-19",y:2026,s:"실무종합",n:19,topic:"경찰윤리강령 제정 순서",q:"윤리헌장·서비스헌장·새경찰신조·경찰헌장의 제정 순서, 최소주의, 경찰헌장 문구, 경찰청 공무원 행동강령의 형식 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 순서는 경찰윤리헌장(1966)→새경찰신조(1980)→경찰헌장(1991)→경찰서비스헌장(1998)","② O","③ O","④ O 경찰청 훈령"],trap:"T7",ai:"「윤리→신조→헌장→서비스」 앞글자만.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-20",y:2026,s:"실무종합",n:20,topic:"이해충돌방지법 — 포상금은 재량",q:"신고 포상금 「지급하여야」?, 임용 전 3년 민간활동 30일 내 제출, 거래신고 대상에 자신·배우자, 퇴직자 사적접촉 신고 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 포상금은 「지급할 수 있다」(§20⑤). 재량","② O §8①","③ O §9①","④ O §15①"],trap:"T4 재량→기속",ai:"포상금·보상금 조문은 거의 언제나 재량. 포상은 재량, 보상은 조건부 기속이 많다는 감.",src:"이해충돌방지법 §8·§9·§15·§20",chk:"확인"},
- {id:"2026-실무-21",y:2026,s:"실무종합",n:21,topic:"범죄학 — 코헨 하위문화이론",q:"머튼 긴장이론, 레클리스 견제이론, 허쉬 사회유대 4요소, 코헨 하위문화이론의 성격(반항/고유문화) — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 코헨은 중류계층 가치에 대한 반항(반동형성). 「반항 아닌 고유문화 반영」은 밀러"],trap:"T6 학자 바꿔치기",ai:"코헨=반항, 밀러=고유문화. 두 글자로.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-22",y:2026,s:"실무종합",n:22,topic:"범죄통제이론 — 합리적 선택이론의 인간관",q:"합리적 선택이론이 결정론적 인간관인가, 일상활동이론 3요소, 집합효율성, 방어공간 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 합리적 선택이론은 비결정론(자유의지) 전제","② O","③ O","④ O"],trap:"T6",ai:"고전학파 계열(합리적 선택·억제)=자유의지, 실증학파=결정론. 계보를 외우면 자동.",src:"교과서 정설",chk:"미확인"},
- {id:"2026-실무-23",y:2026,s:"실무종합",n:23,tr:true,topic:"유실물법 — 수취 기한 3개월",q:"반환받을 자의 권리 포기, 소유권 취득 후 미수취 시 상실 기한(1개월/3개월), 습득자 사전 권리 포기, 보상금 5~20%·공공기관 청구 불가 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 취득한 날부터 「3개월」(§14). 1개월 아님","③ O §7","④ O §4"],trap:"T2",ai:"유실물법 숫자 세트: 7일(습득 신고, §9)·6개월(공고 후 소유권, 민법 §253)·3개월(수취, §14)·5~20%(보상금, §4). 넷을 한 줄로.",prac:"사고 현장 유류품·순찰 중 습득물. 「7일 내 신고 안 하면 습득자 권리 상실」이 현장 안내 문구.",src:"유실물법 §4·§7·§14(확인) · §8(미확인)",chk:"일부"},
- {id:"2026-실무-24",y:2026,s:"실무종합",n:24,topic:"청소년성보호법 — 미수범 규정이 없는 죄",q:"강제 삽입행위(§7), 성착취물 이용 협박, 알선·정보제공을 업으로(§15), 채무 이용 강요(§14) 중 미수범 처벌 규정이 없는 것.",ans:"③",jd:["① 미수 有 — §7⑥","② 미수 有 — 성폭력처벌법 §14의3·§15(아청법 내 조문번호 미확인)","③ 미수 無 — §15에 미수 규정 없음(정답)","④ 미수 有 — §14④"],trap:"행위범 찾기",ai:"「업으로 하는」 알선은 영업 행위 자체가 기수라 미수를 상정하기 어렵다. 미수 규정 없는 조문 찾기 = 「행위 자체가 완성인 죄」 찾기.",src:"아청법 §7·§11·§14·§15",chk:"일부"},
- {id:"2026-실무-25",y:2026,s:"실무종합",n:25,topic:"고소·고발 — 관할 불문 접수",q:"고소·고발 접수와 관할, 수리 후 각하 검토, 구술 고소 조서, 3개월 수사기간 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 관할 여부를 「불문하고」 접수(범죄수사규칙). 「따라」 아님","② O","③ O 경찰수사규칙 §21","④ O §24①"],trap:"T8",ai:"접수 단계에서 관할을 따지면 민원인이 돌려보내진다. 「일단 받는다」가 원칙.",src:"경찰수사규칙 §21·§24(확인) · 범죄수사규칙(미확인)",chk:"일부"},
- {id:"2026-실무-26",y:2026,s:"실무종합",n:26,topic:"긴급통신제한조치 — 36시간",q:"요건, 사경 검사 지휘·급속 시 사후 승인, 긴급감청서·대장, 허가 못 받을 때 중지 시한(36/48시간) — 가장 적절하지 않은 것.",ans:"④",jd:["① O §8①","② O §8③","③ O §8④","④ X — 「36시간」 이내(§8⑤). 48시간은 형소법 긴급체포"],trap:"T2",ai:"통비법 36 vs 형소법 긴급체포 48. 두 숫자를 나란히.",src:"통신비밀보호법 §8",chk:"확인"},
- {id:"2026-실무-27",y:2026,s:"실무종합",n:27,topic:"장물수배서 3종 — 색깔 짝",q:"특별중요(수사본부 사건)·중요·보통 장물수배서의 대상과 색깔 — 가장 적절한 것.",ans:"③",jd:["① X 특별중요=홍색(청색 아님)","② X 특별중요는 수사본부 사건","③ O 보통=그 밖의 사건·백색","④ X 중요=청색"],trap:"T6 3연타",ai:"3×2 표(종류×색)를 그려 놓고 지문마다 칸을 찍는다. 홍·청·백.",src:"범죄수사규칙(원문 미대조)",chk:"미확인"},
- {id:"2026-실무-28",y:2026,s:"실무종합",n:28,topic:"피의자 유치·호송 규칙 — 신체검사는 재량",q:"서장 지휘책임, 분리유치, 유치인 신체·의류·휴대품 검사(해야 한다/할 수 있다), 3명 이상 입감 시 경위 입회 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 「필요한 경우 … 검사할 수 있다」. 기속으로 바꿈","④ O"],trap:"T4",ai:"재량→기속. 훈령 원문 미대조 → 검수.",src:"피의자 유치 및 호송 규칙(원문 미대조)",chk:"미확인"},
- {id:"2026-실무-29",y:2026,s:"실무종합",n:29,topic:"집회등 채증활동규칙 — 자료관리 점검",q:"채증자료 관리 점검의 주체·합동부서·주기, 20분 고지, 필요 최소한, 3명 1개조 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 정답표 기준. 주체·합동 부서·주기 중 어느 요소가 바뀌었는지는 원문 대조 전이라 단정하지 않음","② O","③ O","④ O"],trap:"미상(원문 대조 전)",ai:"정답표만 확인됐고 근거 원문을 못 읽었다. 원문 확보 전까지 결론을 만들지 않는다.",src:"집회등 채증활동규칙(원문 미대조)",chk:"미확인"},
- {id:"2026-실무-30",y:2026,s:"실무종합",n:30,topic:"통합방위법 — 을종·병종, 방호지원계획 주체",q:"국가중요시설 정의, 을종사태 정의, 방호지원계획 수립 주체, 둘 이상 시·도 병종사태 건의권자, 「방호」 정의 — 옳은 것 개수.",ans:"② 2개",jd:["㉠ O §2 13호","㉡ X — 지문 정의는 병종사태(§2 8호). 을종은 지역군사령관·단기 회복 곤란","㉢ X — 주체는 시·도경찰청장 또는 지역군사령관(§21②)","㉣ O §12②","㉤ X — 그 정의는 「통합방위」(§2 1호)"],trap:"T6 3연타",ai:"갑·을·병 구별 축은 둘: 누가 지휘하는가 + 단기간 회복되는가. 두 축으로 표를 그리면 ㉡이 병종임이 보인다.",src:"통합방위법 §2·§12·§21",chk:"확인"},
- {id:"2026-실무-31",y:2026,s:"실무종합",n:31,topic:"테러취약시설 안전활동 규칙 — 등급·지정",q:"지정 주체, 공관지역 정의, B급 정의, 지도·점검 주체·주기 — 가장 적절한 것.",ans:"②",jd:["① X 지정은 경찰청장","② O 공관지역 정의","③ X B급 정의에 C급 요소가 섞임","④ X 지도점검 주체·주기 다름"],trap:"T6",ai:"A/B/C = 작전 범위(광범위·일부·제한) × 국민생활 영향(결정적·중대·상당) 2×3표.",src:"테러취약시설 안전활동에 관한 규칙(원문 미대조)",chk:"미확인"},
- {id:"2026-실무-32",y:2026,s:"실무종합",n:32,tr:true,topic:"개인형 이동장치(PM) — 보도 통행 예외는 「자전거」에만",q:"PM 정의(25km/h·30kg), 승차정원(킥보드 1명·전동자전거 2명, 위반 범칙금 4만), 「어린이·노인·장애인이 PM을 운전하면 보도 통행 가능」, 횡단보도는 내려서 끌기 — 가장 적절하지 않은 것.",ans:"③",jd:["① O 도교법 §2 19의2","② O 시행규칙 §33의3(범칙금액은 별표8 미대조)","③ X — §13의2④1호의 예외 주어는 「자전거를 운전하는 경우」. PM은 해당 없음. 전기자전거도 원동기를 끄지 않으면 제외","④ O §13의2⑥"],trap:"T1 주어 바꾸기 — 이 시험의 대표 문제",ai:"조문 제목부터 「자전거등」(자전거+PM)인데 ④항 1호만 「자전거」다. 어린이는 PM 운전 자체가 금지(§11④, 보호자), 노인·장애인이 PM으로 보도를 달리는 건 보행자 위험. 「동력이 붙으면 보도에서 밀어낸다」는 원칙이 보이면 논리로 나온다. 정의어의 「등」 유무에 밑줄.",prac:"노인이 킥보드로 보도 주행 → 보도통행 위반(자전거 예외 없음). 어린이 킥보드 → 보호자가 §11④ 위반. 횡단보도에서 타고 건너면 §13의2⑥ 위반 — 사고 시 「보행자」가 아니라 「차」로 취급되는 지점.",src:"도로교통법 §2·§11·§13의2 · 시행규칙 §33의3",chk:"확인",go:{g:"docs",p:"doc_manual",q:"개인형 이동장치"}},
- {id:"2026-실무-33",y:2026,s:"실무종합",n:33,tr:true,topic:"음주운전 판례 4건 — 보호조치 후 측정요구의 조건절",q:"① 만취·시동 걸린 차 운전석 → 하차 요구=측정 직무 착수 ② 숨 내쉬는 시늉=측정불응 ③ 늦은 채혈 요구는 무시해도 호흡 결과로 증명 ④ 보호조치로 지구대에 데려온 직후 측정 요구 — 「특별한 사정이 없더라도 위법한 체포상태」라 불응죄 불성립? — 가장 적절하지 않은 것.",ans:"④",jd:["① O 대법원 2020.8.20. 2020도7193","② O 대법원 2000.4.21. 99도5210","③ O 대법원 2002.3.15. 2001도7121","④ X — 대법원 2012.2.9. 2011도4328: 「위법한 보호조치 상태를 이용해 측정을 요구했다는 등 특별한 사정이 없는 한」 요구는 적법·불응죄 성립. 지문은 조건절을 뒤집음"],trap:"T5 판례 조건절 반전 — 가장 정교한 지문",ai:"사실관계는 판결문 그대로, 「없는 한 적법」을 「없더라도 위법」으로. 판례 논리: 보호조치가 위법하면 그걸 이용한 측정요구도 위법 → 불응죄 불성립 / 적법하면 성립. 보호조치의 적법성이 측정요구의 적법성을 결정한다. 「~하더라도」「~없는 한」 같은 조건 접속어에서 멈춘다.",prac:"보호조치로 데려온 사람에게 측정 요구 → 보호조치 요건(§4①1호) 충족 기록이 먼저. 시늉만 하는 사람 → 방법 설명·재요구 사실 기록(거듭된 요구 요건). 채혈 요구는 결과 제시 직후 것만. T-Book C-5 카드·판례 DB와 연결(이 4건은 판례 DB에 추가 예정).",src:"2020도7193 · 99도5210 · 2001도7121 · 2011도4328 (전부 원문 대조)",chk:"확인",go:{g:"ref",p:"precedent",q:"음주"}},
- {id:"2026-실무-34",y:2026,s:"실무종합",n:34,tr:true,topic:"주정차 금지(§32) vs 주차 금지(§33)",q:"도로공사 구역 5m, 안전지대 10m, 건널목·횡단보도 10m, 교차로·모퉁이 5m 중 「주차·정차 모두 금지」가 아닌 곳.",ans:"①",jd:["① 정답 — 공사구역 5m는 §33(주차금지)에만. 정차는 가능","② §32 3호 해당","③ §32 5호 해당","④ §32 2호 해당"],trap:"T6 조문 짝(32/33) 구별",ai:"잠깐 서는 것조차 위험한 곳(교차로·횡단보도·안전지대·정류장·소방시설)은 §32, 오래 세워 두면 문제인 곳(터널·다리·공사장)은 §33. 거리 세트: 5m(교차로·모퉁이·소방·공사·다중이용업소) / 10m(안전지대·정류장·건널목·횡단보도). 거리와 조문을 따로.",prac:"공사구역 옆 잠깐 정차는 §33 위반 아님. 정차·주차 정의(§2)로 판정, 5분 초과·운전자 이탈 여부. §32 장소는 정차만 해도 단속. 범칙금은 별표8 화면.",src:"도로교통법 §32·§33",chk:"확인",go:{g:"ref",p:"laws",q:"주차"}},
- {id:"2026-실무-35",y:2026,s:"실무종합",n:35,topic:"정보수집 규정 — 비공식 직함은 금지행위",q:"사생활 정보 수집 금지, 신분·목적 고지와 생략 사유, 시민단체 상시 출입 금지, 긴박한 위험 시 「직무 무관 비공식 직함 사용」 가능? — 가장 적절하지 않은 것.",ans:"④",jd:["① O §2②","② O §4①②","③ O §5","④ X — 비공식 직함 사용은 금지행위. 긴박한 위험은 「고지 절차」 생략 사유일 뿐"],trap:"T3 없는 예외 만들기",ai:"§4②의 생략 사유는 고지 절차에 대한 예외인데, 엉뚱한 금지행위에 갖다 붙였다. 예외 조항은 「어느 본문에 붙은 예외인지」를 같이 외운다.",src:"경찰관의 정보수집 및 처리 등에 관한 규정 §2·§4·§5",chk:"확인"},
- {id:"2026-실무-36",y:2026,s:"실무종합",n:36,topic:"집시법 철회신고 — 과태료",q:"24시간 전 철회신고, 금지통고 주최자에게 즉시 통지, 최초 신고대로 개최·24시간 전 재신고, 철회신고 불이행 시 「벌금」? — 가장 적절하지 않은 것.",ans:"④",jd:["① O §6③","② O §6④","③ O §6⑤","④ X — 100만 원 이하 「과태료」(§26). 벌금 아님"],trap:"T6 벌금↔과태료",ai:"집시법에서 과태료는 이 조문 하나. 그 자체로 외운다.",src:"집시법 §6·§8·§26",chk:"확인"},
- {id:"2026-실무-37",y:2026,s:"실무종합",n:37,topic:"집회 판례 — 사전 금지된 집회의 해산명령",q:"사전 금지된 집회가 평화롭게 열렸어도 해산명령·처벌 가능?, 검문 지연 방해 금지, 서울광장 차벽과 거주·이전의 자유, 교회에 잠시 머문 것 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 대법원 2011.10.13. 2009도13846: 직접적·명백한 위험이 없으면 「금지통고된 집회라는 이유만으로」 해산·처벌 불가","② O(헌재, 번호 미확인)","③ O 헌재 2011.6.30. 2009헌마406 — 거주·이전 자유 제한 아님(일반적 행동자유권 침해)","④ O(대법원, 번호 미확인)"],trap:"T5",ai:"금지통고는 사전 예측, 해산명령은 현장의 실제 위험 — 심사 기준을 분리한 판례. 결론(위헌)은 맞는데 「어느 기본권」이냐를 묻는 ③도 같은 구조.",src:"2009도13846 · 2009헌마406(확인) · ②④ 번호 미확인",chk:"일부"},
- {id:"2026-실무-38",y:2026,s:"실무종합",n:38,topic:"남북교류협력법 — 재외국민 북한 왕래 신고처",q:"통일부장관 방문승인, 무승인 3년/3천만, 거짓 승인 취소, 재외국민의 외국 경유 북한 왕래 신고처(외교부장관?) — 가장 적절하지 않은 것.",ans:"④",jd:["① O §9①","② O §27①","③ O §9⑦ 단서","④ X — 통일부장관이나 재외공관의 장(§9⑧). 외교부장관 아님"],trap:"T1",ai:"재외공관은 외교부 소속이라 그럴듯하지만 남북 왕래 주무는 통일부. 소속기관과 주무부처 섞기.",src:"남북교류협력법 §9·§27",chk:"확인"},
- {id:"2026-실무-39",y:2026,s:"실무종합",n:39,topic:"출입국관리법 — 생체정보 제출 요청 주체",q:"재입국허가자 사증 없는 입국, 입국금지 사유, 생체정보 제공 의무·예외, 관계기관에 생체정보 제출 요청 주체(출입국관리공무원?) — 가장 적절하지 않은 것.",ans:"④",jd:["① O §7②1","② O §11①3","③ O §12의2①","④ X — 요청 주체는 「법무부장관」(§12의2③)"],trap:"T1",ai:"기관 간 협조 요청은 장관급, 현장 처분(입국 불허, §12의2②)은 공무원. 두 항이 나란히 있어 섞기 좋았다.",src:"출입국관리법 §7·§11·§12의2",chk:"확인"},
- {id:"2026-실무-40",y:2026,s:"실무종합",n:40,topic:"인터폴 수배서 — 흑색·황색",q:"청색(소재확인)·흑색(실종자?)·오렌지(위험물)·보라(수법) — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 흑색=신원불상 사망자(변사자) 신원 확인. 실종자는 황색","③ O","④ O"],trap:"T6",ai:"적(체포)·청(소재)·녹(상습)·황(실종)·흑(변사)·오렌지(위험물)·보라(수법). 흑↔황이 단골.",src:"교과서 정설",chk:"미확인"},
+ {id:"2026-실무-01",y:2026,s:"실무종합",n:1,topic:"경찰의 분류 — 보안경찰과 협의의 행정경찰",
+  ask:"경찰의 분류에 관한 설명으로 옳은 것은 모두 몇 개인가?",
+  bx:["㉠ 국가경찰은 자치경찰에 비해 관료주의화되어 국민에 대한 봉사가 저해될 우려가 있다.",
+      "㉡ 보안경찰은 다른 행정작용에 부수하여 행해지는 경찰작용으로, 교통경찰·산림경찰·건축경찰이 이에 해당한다.",
+      "㉢ 행정경찰은 현재 또는 장래의 사태에 대한 작용으로서 형식적 의미의 경찰과 일치한다.",
+      "㉣ 예방경찰과 진압경찰은 경찰권 발동 시점에 따라 구분한 것이다.",
+      "㉤ 평시경찰은 평온한 상태에서 일반경찰 법규에 의해 보통경찰기관이 행하는 경찰활동을 말한다."],
+  opts:["1개","2개","3개","4개"], ans:"③ 3개",
+  jd:["㉠ O — 국가경찰의 전형적 단점. 중앙집권이어서 지역 실정 반영과 주민 밀착이 약해진다.",
+      "㉡ X — 「다른 행정작용에 <b>부수하여</b>」는 <b>협의의 행정경찰</b>의 정의다. 보안경찰은 다른 행정작용과 관계없이 <b>그 자체가 목적</b>인 경찰작용이고 교통·풍속·생활안전이 여기 든다. 이름만 보안경찰로 두고 정의와 예시를 협의의 행정경찰 것으로 갈아 끼웠다.",
+      "㉢ X — 행정경찰은 <b>실질적</b> 의미의 경찰과 일치한다. 형식적 의미와 일치하는 것은 「보통경찰기관이 하는 모든 활동」이다.",
+      "㉣ O — 발동 시점 기준(예방 = 발생 전, 진압 = 발생 후).",
+      "㉤ O — 사태 기준(평시 / 비상)."],
+  trap:"T6 개념 짝 바꾸기",
+  ai:"㉡ 하나가 이 문제의 전부다. 출제자는 <b>이름·정의·예시</b> 세 칸 가운데 이름만 맞게 두고 나머지 둘을 갈아 끼웠다. 특히 예시 맨 앞에 <mark>교통경찰</mark>을 놓은 것이 노림수다. 교통 근무자가 「교통경찰이 보안경찰인 건 맞지」 하고 O로 넘어가게 만든다. 아는 것일수록 나머지 두 칸을 안 읽게 되는데, 그 반사신경을 겨눈 지문이다. 분류 문제는 이름·정의·예시를 각각 따로 대조한다. 하나만 어긋나도 X다.",
+  read:"㉡은 한 문장 안에 <b>정의절</b>(다른 행정작용에 부수하여 행해지는)과 <b>예시절</b>(교통·산림·건축)이 붙어 있다. 언어영역에서 이런 문장을 만나면 두 절이 서로를 지지하는지부터 본다. 산림·건축은 각각 산림행정·건축행정에 「부수하는」 것이 맞다. 그런데 교통경찰은 교통행정에 부수하는 것이 아니라 <b>도로 위 위험 방지 자체가 목적</b>이다. 예시 셋 중 하나가 정의와 결이 다르면 그 문장은 무너진다. ㉢도 같은 방식으로 「행정경찰 = 형식적」이라는 짝만 확인하면 끝난다. 개수 문제는 반드시 각 항목 옆에 O·X를 적고 나서 센다. 머릿속으로 세면 꼭 하나가 빠진다.",
+  memo:"표를 딱 하나만 그려 두면 매년 통한다.<br>① <b>목적</b> 기준 — 행정경찰(위험 방지 = <b>실질적</b> 의미) / 사법경찰(범죄 수사 = <b>형식적</b> 의미).<br>② <b>업무 독자성</b> 기준 — 보안경찰(그 자체가 목적: <b>교통·풍속·생활안전</b>) / 협의의 행정경찰(다른 행정에 부수: <b>산림·건축·위생·철도</b>).<br>③ <b>시점</b> — 예방 / 진압. ④ <b>사태</b> — 평시 / 비상. ⑤ <b>권한</b> — 국가 / 자치.<br>「행정경찰 = 실질」, 「보안 = 독립」 두 마디만 붙잡으면 ㉡㉢이 한꺼번에 잡힌다.",
+  law:"이 분류가 왜 생겼는지를 알면 안 헷갈린다. 대륙법계는 경찰을 <b>위험 방지</b>라는 내용으로 정의했고(실질적 의미), 영미법계는 <b>경찰관서가 하는 일</b>이라는 형식으로 정의했다(형식적 의미). 행정경찰은 위험 방지라는 내용 개념이니 실질적 의미와 붙는다.<br>보안 / 협의의 행정경찰 구분은 독일에서 경찰이 쥐고 있던 권한을 각 부처로 떼어 준 <b>비경찰화</b>의 흔적이다. 산림·건축·위생은 각 부처로 넘어갔고, 넘어가지 않고 경찰에 남은 덩어리가 보안경찰이다. 교통은 끝까지 경찰에 남았으니 보안경찰일 수밖에 없다. 「부수하는가」가 아니라 「떨어져 나갔는가」로 기억하면 예시가 저절로 갈린다.",
+  prac:"교통경찰이 보안경찰이라는 말은 실무에서 이런 뜻이다. 도로관리청·시설공단 업무에 <b>협조</b>하는 자리와, 도로 위 위험을 스스로 판단해 <b>개입</b>하는 자리가 다르다. 후자는 다른 기관의 요청이 없어도 경직법·도교법으로 바로 들어간다. 공사구간 신호수 배치 요청과 현장 수신호 개입이 갈리는 지점이 여기다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-02",y:2026,s:"실무종합",n:2,topic:"경찰 임무 — 오상위험과 추상적 위험",
+  ask:"경찰의 임무에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["공법규범에 대한 위반은 일반적으로 공공의 안녕에 대한 위험으로 취급된다.",
+        "공공질서는 시대에 따라 변화하는 상대적·유동적 개념이다.",
+        "객관적으로 판단할 때 위험의 외관 또는 혐의가 정당화되지 않음에도 경찰이 위험의 존재를 잘못 추정한 경우, 추상적 위험의 문제가 발생한다.",
+        "경찰은 사유재산적 가치 또는 무형의 권리도 보호하여야 한다."],
+  ans:"③",
+  jd:["① O — 법질서의 불가침성은 공공의 안녕의 제1요소다. 공법규범 위반은 곧 위험으로 본다.",
+      "② O — 공공질서는 그때그때의 지배적 윤리·가치관에 기대는 개념이라 시대에 따라 줄어든다.",
+      "③ X — 정당화되지 않는 잘못된 추정은 <b>오상위험(추정적 위험)</b>이다. <b>추상적 위험</b>은 「구체적 위험이 생길 수 있다고 일반적으로 예상되는 상태」로, 개별 사안이 아니라 <b>입법·일반처분의 근거</b>가 되는 개념이다.",
+      "④ O — 사유재산·무형의 권리는 보충성 아래에서 보호 대상이 된다(사법상 권리 보호의 보충성)."],
+  trap:"T6 개념 짝 바꾸기",
+  ai:"위험 4형제(구체적·추상적·외관상·오상)는 해마다 나온다. 갈림길은 <b>「경찰의 판단이 사후에 정당화되는가」</b> 하나다. 정당화되면 외관상 위험(적법), 정당화되지 않으면 오상위험(위법·배상). 지문 ③은 「정당화되지 않음에도」라고 <b>스스로 답을 말해 놓고</b> 이름만 틀리게 붙였다. 정의 문장 안에 정답이 들어 있는 유형이라, 이름을 외우지 못했어도 문장만 끝까지 읽으면 잡힌다.",
+  read:"③의 문장은 「객관적으로 판단할 때 ~ 정당화되지 않음에도 ~ 잘못 추정한 경우」로 <b>조건절이 세 겹</b>이다. 언어영역식으로 조건절을 하나씩 벗겨 보면 핵심은 「①객관적으로 보니 ②근거가 없는데 ③경찰이 있다고 믿었다」이다. 여기까지가 오상위험의 정의 그대로다. 그런데 결론 낱말만 「추상적 위험」이다. <b>정의와 이름이 어긋나는 문장</b>은 그 자체로 오답이다.<br>훈련법: 개념 문제에서 「~한 경우 ○○의 문제가 발생한다」 꼴을 만나면, 앞의 정의만 읽고 <b>내가 먼저 이름을 말한 뒤</b> 뒤를 확인한다. 뒤를 먼저 읽으면 그 이름에 끌려간다.",
+  memo:"2×2로 외운다. 세로축은 <b>실제 위험이 있었나</b>, 가로축은 <b>경찰 판단이 합리적이었나</b>.<br>· 실제 有 + 합리 = <b>구체적 위험</b>(적법)<br>· 실제 無 + 합리 = <b>외관상 위험</b>(적법, 배상 없음)<br>· 실제 無 + 비합리 = <b>오상위험</b>(위법, 배상 책임)<br>· 개별 사안이 아니라 일반적 예상 = <b>추상적 위험</b>(입법·일반처분의 근거)<br>한 줄 요약 — <b>「오상은 오해, 추상은 입법」</b>. 오상위험은 개별 현장의 오해이고, 추상적 위험은 조문을 만드는 근거다. 층위가 다르므로 애초에 같은 자리에 놓일 수 없다.",
+  law:"왜 외관상 위험은 적법하고 오상위험은 위법인가. 경찰은 <b>사전에</b>, 불완전한 정보로, 짧은 시간 안에 판단해야 한다. 결과가 아니라 <b>판단 시점의 합리성</b>으로 평가하지 않으면 아무도 개입하지 못한다. 그래서 판례와 통설은 「사후에 아무 일 없었더라도, 그 시점에 그렇게 볼 만했으면 적법」으로 본다(사전 판단·사전적 관점).<br>거꾸로 그 시점에도 볼 만한 사정이 없었다면 그것은 판단이 아니라 자의(恣意)다. 손해가 나면 국가배상이 따른다. 이 대립이 경찰법 전체를 관통한다 — 33번의 음주측정 판례도, 11번의 보호조치도 결국 <b>「그 시점에 그렇게 볼 만했는가」</b>를 묻는다.",
+  prac:"음주 의심 신고를 받고 갔더니 멀쩡한 사람이었다. 신고 내용과 현장 정황(운전석 착석·시동·술 냄새)이 합리적이었다면 <b>외관상 위험</b>이라 조치가 적법하다. 정황 없이 느낌만으로 붙잡았다면 <b>오상위험</b>이다. 그래서 현장 기록에 「무엇을 보고 그렇게 판단했는지」를 남긴다. 그 한 줄이 나중에 적법·위법을 가른다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-03",y:2026,s:"실무종합",n:3,topic:"갑오개혁 이후 경찰 — 경부 경찰체제",
+  ask:"갑오개혁 이후의 경찰에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["「경무청관제직장」에 의해 경무사를 수장으로 하는 경무청이 신설되었다.",
+        "경부 경찰체제에서는 총순이 관찰사를 보좌케 하여 이원적 체제를 타파하였다.",
+        "1896년 한성·부산 간 군용전신선 보호를 명목으로 일본 헌병대가 주둔하게 되었다.",
+        "일본의 「행정경찰규칙」과 「위경죄즉결례」를 혼합하여 최초의 경찰작용법인 「행정경찰장정」이 제정되었다."],
+  ans:"②",
+  jd:["① O — 1894년 경무청관제직장. 수장은 경무사, 한성부 관할.",
+      "② X — 총순이 관찰사를 <b>보좌</b>했다는 것은 지방에서 경찰이 여전히 관찰사 아래 있었다는 뜻이므로 이원적 체제를 <b>유지</b>한 것이다. 「타파」가 아니다.",
+      "③ O — 군용전신선 보호를 구실로 한 헌병 주둔. 뒤의 헌병경찰제로 이어진다.",
+      "④ O — 행정경찰장정(1894). 최초의 경찰작용법."],
+  trap:"T5 결론·평가어 반전",
+  ai:"사실관계(총순이 관찰사를 보좌했다)는 <b>맞게</b> 써 놓고 그 뒤에 붙는 <b>평가어만</b> 「타파」로 뒤집었다. 역사 지문에서 <b>「사실 + 평가어」</b> 구조를 만나면 평가어를 의심한다. 사실은 교과서 어디에나 있으니 맞게 쓰기 쉽고, 평가어는 한 낱말이라 바꾸기도 쉽다.",
+  read:"「총순이 관찰사를 <b>보좌</b>케 하여 이원적 체제를 <b>타파</b>하였다」 — 이 문장은 스스로 모순이다. 보좌한다는 것은 <b>지휘를 받는다</b>는 뜻이고, 지휘를 받으면 경찰이 일반행정(관찰사) 밑에 있는 것이니 이원 구조가 그대로다. 앞절이 뒷절의 근거가 되지 못하면 그 문장은 틀렸다.<br>언어영역에서 「~하여 ~하였다」는 <b>인과</b> 구조다. 인과가 성립하는지만 보면 연도를 몰라도 답이 나온다. 경찰사 문제의 절반은 이렇게 <b>논리로</b> 풀린다.",
+  memo:"연표를 사건이 아니라 <b>「누가 위에 있었나」</b>로 외운다.<br>· 1894 <b>경무청</b>(경무사) — 한성부 안, 내무아문 소속<br>· 1900 <b>경부</b> 체제 — 경찰을 독립 부처로 올림. 그러나 <b>지방은 관찰사 아래 총순</b>이라 이원 구조가 남음. 1년 만에 폐지<br>· 1902 경무청 복설(전국 관할)<br>· 1907 경찰권 피탈 → 1910 헌병경찰<br>「경부는 중앙만 독립, 지방은 그대로」 한 줄이면 ②는 저절로 걸린다.",
+  law:"경부 체제가 왜 1년 만에 무너졌는지가 곧 이 지문의 답이다. 중앙에 경부(대신급)를 세워 경찰을 독립시켰지만 <b>지방 경찰권은 관찰사에게 그대로 두었다.</b> 명령 계통이 둘로 갈리니 현장이 움직이지 않았고, 결국 경무청으로 되돌아갔다.<br>이 실패는 지금도 살아 있는 논점이다. 2021년 자치경찰제도 <b>「지휘는 자치경찰위원회, 신분은 국가경찰」</b>이라는 이원 구조 때문에 같은 종류의 마찰을 안고 출발했다. 경찰사에서 이원 구조가 반복해서 문제가 되는 이유를 알면, 5번(국가경찰위원회 소속과 사무의 분리)도 같은 틀로 읽힌다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-04",y:2026,s:"실무종합",n:4,topic:"미군정기 경찰 — 악법 폐지 연도",
+  ask:"미군정시기 경찰에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["미군정 초기 「태평양미육군총사령부포고 제1호」를 통해 일제강점기 경찰조직을 유지하였다.",
+        "1946년 1월 16일 「경무국 경무부에 관한 건」에 의해 경무국이 경무부로 격상 운영되었다.",
+        "위생사무를 위생국으로 이관하고 경제경찰·고등경찰을 폐지하였다.",
+        "1945년에는 정치범처벌법·치안유지법·보안법을 폐지하였다."],
+  ans:"④",
+  jd:["① O — 포고 제1호의 현상유지 원칙. 일제 경찰조직·인력이 그대로 남았다.",
+      "② O — 경무국 → 경무부 격상(1946.1.16).",
+      "③ O — 비경찰화. 위생사무 이관, 경제경찰·고등경찰 폐지.",
+      "④ X — 1945년에 폐지된 것은 정치범처벌법·치안유지법·<b>예비검속법</b>이다. <b>보안법은 1948년</b>에 폐지됐다."],
+  trap:"T7 순서·연도 섞기",
+  ai:"세 개 가운데 <b>둘은 맞게 넣고 하나만 갈아 끼우는</b> 「2+1」 수법이다. 목록형 지문에서 가장 흔하다. 「1945년에 일제 악법을 폐지했다」로 뭉뚱그려 외운 사람은 이 지문을 O로 읽는다. 목록은 <b>항목마다 연도를 따로 붙여</b> 외워야 한다.",
+  read:"「A·B·C를 폐지하였다」처럼 <b>셋 이상을 나열</b>한 지문은 그 자체가 함정 신호다. 출제자가 나열을 쓰는 이유는 하나를 끼워 넣기 위해서다. 나열을 만나면 <b>개수를 세고, 항목마다 O·X를 따로 찍는다.</b> 전체를 한 덩어리로 판정하지 않는다.<br>이 기술은 6번(국가수사본부장 자격 — 두 분야를 세 분야로 늘림), 22번(총포 결격사유에 파산 끼워 넣기), 35번(정보활동 금지행위)에서 그대로 다시 쓰인다.",
+  memo:"미군정기는 <b>「없앤 것」과 「만든 것」</b> 두 줄로 나눠 외운다.<br><b>없앤 것</b> — 1945: 정치범처벌법·치안유지법·<b>예비검속법</b> / 1948: <b>보안법</b> / 그리고 경제경찰·고등경찰(비경찰화)·위생사무 이관.<br><b>만든 것</b> — 1945 경무국, 1946 경무부 격상, 1946 여자경찰·경찰위원회(중앙경찰위원회), 1947 6인 위원회.<br>보안법만 1948년이라는 것 하나가 이 문항의 전부다. <b>「45년 셋, 48년 보안법」</b>으로 붙여 둔다.",
+  law:"미군정 경찰정책은 <b>모순 위에</b> 서 있었다. 한편으로는 일제 경찰조직과 인력을 그대로 두어 치안 공백을 막았고(포고 제1호), 다른 한편으로는 사상 통제의 도구였던 고등경찰·경제경찰과 악법을 걷어냈다. 앞의 선택이 <b>친일 경찰 잔존</b>이라는 문제를, 뒤의 선택이 <b>비경찰화</b>라는 성과를 남겼다.<br>보안법 폐지가 1948년으로 늦은 것도 이 맥락이다. 치안유지법은 사상범 처벌의 핵심이라 급히 걷어냈지만, 보안법은 집회·결사 통제의 일반 근거라 미군정도 마지막까지 쥐고 있었다. <b>급한 것부터 없앴다</b>고 기억하면 연도가 논리로 붙는다.",
+  src:"교과서 정설(법령번호 미대조)", chk:"미확인"},
+
+ {id:"2026-실무-05",y:2026,s:"실무종합",n:5,topic:"국가경찰위원회 — 소속과 사무 수행 기관",
+  ask:"「국가경찰과 자치경찰의 조직 및 운영에 관한 법률」상 국가경찰위원회에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["국가경찰위원회는 위원장 1명을 포함한 7명의 위원으로 구성하며, 위원 중 상임위원은 정무직으로 한다.",
+        "국가경찰위원회의 사무는 행정안전부에서 수행한다.",
+        "위원 중 2명은 법관의 자격이 있는 사람이어야 한다.",
+        "위원은 행정안전부장관의 제청으로 국무총리를 거쳐 대통령이 임명한다."],
+  ans:"②",
+  jd:["① O — §7② 위원장 1명 포함 7명(위원장·5명 비상임, 1명 상임). 상임위원은 정무직.",
+      "② X — 위원회의 사무는 <b>경찰청에서</b> 수행한다(§11①). 위원회를 <b>행정안전부에 두는</b> 것(§7①)과 혼동시킨 지문이다.",
+      "③ O — §8③ 위원 2명은 법관 자격자.",
+      "④ O — §8① 행안부장관 제청 → 국무총리 경유 → 대통령 임명."],
+  trap:"T1 주어 바꾸기",
+  ai:"조사(助詞) 하나로 만든 함정이다. 위원회는 행정안전부<b>에</b> 둔다(§7①). 사무는 경찰청<b>에서</b> 한다(§11①). 두 조문이 몇 줄 떨어져 있고 둘 다 「행정안전부」와 「경찰청」이 나오니, 기관 이름만 눈에 담고 넘어가면 그대로 걸린다. <b>「어디에 두는가」와 「누가 일을 하는가」를 한 쌍으로</b> 외워야 한다.",
+  read:"「국가경찰위원회의 사무는 ○○에서 수행한다」 — 여기서 눈이 가야 할 곳은 기관 이름이 아니라 <b>「사무는」이라는 주어</b>다. 주어가 「위원회는」이면 소속을 묻는 것이고, 「사무는」이면 실무 수행을 묻는 것이다. 두 문장은 답이 다르다.<br>법령 지문에서 <b>주어를 바꿔치기하는 수법(T1)</b>은 이 시험에서 여섯 번 나왔다(5·9·26·28·38·39번). 대응법은 하나다 — 지문을 읽을 때 <b>주어에 먼저 밑줄</b>을 긋고, 그 주어가 할 수 있는 일인지 묻는다. 9번의 「지방자치단체의 <b>장</b>은 조례를 제정할 수 있다」도 같은 방법으로 잡힌다.",
+  memo:"두 위원회를 나란히 놓고 외운다.<br><b>국가경찰위원회</b> — 행안부<b>에</b> 둠 / 사무는 <b>경찰청</b>에서 / 7명(위원장 포함, 상임 1) / <b>법관 자격 2명</b> / 행안부장관 제청·총리 경유·대통령 임명 / 임기 3년 <b>연임 불가</b>.<br><b>시·도자치경찰위원회</b> — 시·도지사 소속 / 사무는 <b>시·도자치경찰위원회 사무기구</b> / 7명(위원장·상임위원 2명 상임) / 법관 요건 <b>없음</b> / 시·도지사 임명 / 임기 3년 연임 불가.<br>차이 세 개만 — <b>상임 인원(1 vs 2)·법관 요건(有 vs 無)·임명권자(대통령 vs 시·도지사)</b>.",
+  law:"왜 위원회는 행안부에 두면서 사무는 경찰청이 맡는가. 국가경찰위원회는 경찰 운영에 <b>민주적 통제</b>를 걸기 위한 심의·의결 기구다. 통제를 받는 경찰청 안에 위원회를 두면 통제의 뜻이 흐려지므로 <b>소속은 밖(행안부)</b>에 둔다.<br>그러나 위원회는 상근 인력이 거의 없다. 안건 자료를 만들고 회의를 돌리는 일은 경찰 업무를 아는 곳이 해야 하므로 <b>사무는 경찰청</b>이 맡는다. 「독립성은 소속으로, 실효성은 사무로」 나눈 타협이다. 이 타협 때문에 「경찰이 자기 통제기구의 사무를 맡는 게 맞느냐」는 비판이 늘 따라다니고, 그 비판이 곧 이 조문이 시험에 나오는 이유다.",
+  src:"경찰법 §7·§8·§11", chk:"확인"},
+
+ {id:"2026-실무-06",y:2026,s:"실무종합",n:6,topic:"국가수사본부장 외부 임용 — 조교수 경력의 분야",
+  ask:"「국가경찰과 자치경찰의 조직 및 운영에 관한 법률」상 국가수사본부장을 경찰청 외부를 대상으로 모집하여 임용할 때의 자격요건에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["10년 이상 수사업무에 종사한 사람 중 고위공무원단에 속하는 공무원, 3급 이상 공무원 또는 총경 이상 경찰공무원으로 재직한 경력이 있는 사람",
+        "변호사 자격이 있는 사람으로서 국가기관·지방자치단체·공공기관에서 법률에 관한 사무에 10년 이상 종사한 경력이 있는 사람",
+        "대학이나 공인된 연구기관에서 법률학·행정학 또는 경찰학 분야의 조교수 이상의 직에 10년 이상 있었던 사람",
+        "제16조 제6항 제1호부터 제4호까지의 경력 기간을 합산하여 15년 이상인 사람"],
+  ans:"③",
+  jd:["① O — §16⑥ 1호.",
+      "② O — §16⑥ 3호(2호는 판사·검사·변호사 10년).",
+      "③ X — 4호의 분야는 <b>법률학·경찰학 두 가지</b>다. 지문은 「<b>행정학</b>」을 끼워 넣어 셋으로 늘렸다.",
+      "④ O — §16⑥ 5호(1~4호 경력 합산 15년)."],
+  trap:"T8 열거 늘리기",
+  ai:"셋 가운데 하나를 <b>더 얹는</b> 추가형이다. 4번(악법 폐지)·22번(총포 결격사유)과 같은 손이다. 「행정학」은 경찰 관련 학과에 흔히 붙어 있어 그럴듯하게 읽힌다. 열거 조문은 <b>내용뿐 아니라 개수까지</b> 외워야 한다. 4호는 <b>두 분야</b>, 지문은 세 분야 — 개수가 다르면 그 지문이다.",
+  read:"「A·B <b>또는</b> C 분야의」처럼 열거 접속사가 보이면 손가락으로 항목을 세면서 읽는다. 이 문항은 나머지 세 지문이 모두 숫자(10년·10년·15년)를 정확히 달고 있어서, 시선이 <b>숫자에만</b> 쏠리도록 설계돼 있다. 정작 바뀐 곳은 숫자가 아니라 <b>분야 이름</b>이다.<br>일반화하면 이렇다 — <b>여러 지문이 같은 종류의 정보(숫자)를 반복해서 보여 주면, 정답 지문은 그 종류가 아닌 다른 곳을 건드린다.</b> 눈이 익숙해진 자리 말고 낯선 자리를 본다.",
+  memo:"§16⑥ 다섯 호를 <b>사람 유형</b>으로 외운다. ① <b>경찰·공무원</b>(수사 10년 + 고공단·3급·총경) ② <b>법조</b>(판사·검사·변호사 10년) ③ <b>변호사 + 공공기관 법률사무</b> 10년 ④ <b>학계</b>(법률학·경찰학 조교수 10년) ⑤ <b>합산</b> 15년.<br>「경찰 · 법조 · 변호사 · 학계 · 합산」 다섯 낱말. 학계는 <b>법·경 두 분야뿐</b>이라는 것만 따로 표시해 둔다.",
+  law:"국가수사본부는 2021년 수사·행정 분리로 만들어졌다. 본부장을 <b>외부에서도</b> 뽑을 수 있게 한 이유는 수사의 독립성과 전문성을 밖에서 들여오기 위해서다. 그러면서도 아무나 오면 안 되니 자격을 다섯 호로 좁혔다.<br>학계 요건이 <b>법률학·경찰학</b>으로 한정된 것도 그 연장이다. 국가수사본부장은 전국 수사를 지휘하는 자리이므로 필요한 것은 조직 운영론이 아니라 <b>수사와 형사법에 대한 전문성</b>이다. 행정학은 조직·인사·정책의 학문이지 수사의 학문이 아니다. 자리의 성격에서 분야가 나온다는 것을 알면 「행정학」이 스스로 어색해진다.",
+  src:"경찰법 §16⑥", chk:"확인"},
+
+ {id:"2026-실무-07",y:2026,s:"실무종합",n:7,topic:"경과제도 — 특수경과의 종류와 전과",
+  ask:"「경찰공무원 임용령」과 「경찰공무원 임용령 시행규칙」에서 규정하고 있는 경과제도에 관한 설명으로 가장 적절한 것은?",
+  opts:["총경 이하 경찰공무원에게 부여하는 경과는 일반경과·수사경과·안보수사경과·특수경과로 구분되며, 특수경과는 운전경과·항공경과·정보통신경과로 구분된다.",
+        "경찰청장은 전시·사변 또는 이에 준하는 비상사태가 발생한 경우 경과의 일부를 폐지 또는 병합할 수 있으나, 신설할 수는 없다.",
+        "전과는 일반경과에서 수사경과·안보수사경과 또는 특수경과로의 전과만 인정한다. 다만 정원감축 등 행정안전부장관이 정하는 사유가 있는 경우 일반경과로의 전과를 인정할 수 있다.",
+        "신규채용된 경찰공무원에게는 일반경과를 부여한다. 다만 수사·안보수사·항공·정보통신 분야로 채용된 경찰공무원에게는 임용예정 직위의 업무와 관련된 경과를 부여한다."],
+  ans:"④",
+  jd:["① X — 특수경과는 <b>항공경과·정보통신경과</b> 둘뿐이다. <b>운전경과는 2016. 12. 30. 삭제</b>됐다(임용령 §3①).",
+      "② X — 비상사태 시 경과의 일부를 폐지·병합<b>하거나 신설할 수 있다</b>(§3④). 「신설 불가」가 아니다.",
+      "③ X — 일반경과로의 전과 예외 사유를 정하는 사람은 <b>경찰청장</b>이다(시행규칙 §27①). 행정안전부장관이 아니다.",
+      "④ O — 신규채용 시 일반경과, 분야 채용자는 해당 경과."],
+  trap:"T8·T1 복합",
+  ai:"「가장 적절한 것」 유형이라 출제자가 지문 <b>셋을</b> 비틀어야 했다. 그래서 손이 다양하게 나온다. ①은 <b>삭제된 조문을 되살렸고</b>(개정 추적), ②는 「신설」을 <b>잘라냈고</b>(T8), ③은 경찰청장을 <b>장관으로 격을 올렸다</b>(T1).<br>가장 무서운 건 ①이다. 옛 교재로 공부한 사람에게는 운전경과가 <b>맞는 기억</b>이라 아무 저항 없이 O로 읽힌다. <b>삭제된 조문은 「삭제됐다는 사실」 자체를 하나의 지식으로</b> 외워야 한다.",
+  read:"「가장 적절한 것」 문제는 넷을 다 검증하려 들면 시간이 무너진다. <b>확실히 아는 하나를 찾아 고정하고 나오는 것</b>이 정석이다. ④의 「신규채용 = 일반경과, 분야 채용 = 해당 경과」는 상식에 가까워 확신이 서므로, ④를 잡고 ①②③은 확인만 하고 넘긴다.<br>덧붙여 ②처럼 <b>「~할 수 있으나, ~할 수는 없다」</b>는 뒷부분이 거의 항상 함정이다. 법령이 권한을 주면서 굳이 한 가지만 빼는 경우는 드물다. 「~수는 없다」를 보면 조문 원문에 그 제한이 정말 있는지 의심한다.",
+  memo:"경과 표 한 장.<br><b>종류</b> — 일반 / 수사 / 안보수사 / 특수(<b>항공·정보통신</b>). ※ 수사·안보수사는 <b>경정 이하만</b>. ※ 운전경과 <b>2016 삭제</b>.<br><b>부여</b> — 신규채용은 일반경과가 원칙, 분야 채용은 해당 경과.<br><b>전과</b> — 원칙은 <b>일반 → 다른 경과</b>(한 방향). 예외로 <b>다른 경과 → 일반</b>은 정원감축 등 <b>경찰청장</b>이 정하는 사유가 있을 때.<br><b>비상시</b> — 경찰청장이 경과를 폐지·병합·<b>신설</b>할 수 있다.<br>기억 고리: <b>「밖으로는 언제나, 안으로는 사유 있을 때」</b>(일반경과가 집이다).",
+  law:"경과는 <b>같은 계급 안에서 전문 분야를 나누는 장치</b>다. 계급제(사람 중심)를 쓰는 우리 경찰은 직위분류제처럼 직무별로 채용하지 않으므로, 전문성을 유지하려면 별도 칸막이가 필요했다. 그것이 경과다.<br>전과가 <b>일반 → 전문</b> 방향만 열려 있는 이유도 여기 있다. 아무나 수사경과로 들어왔다 나갔다 하면 전문성이 쌓이지 않는다. 반대로 정원이 줄거나 조직이 바뀌면 사람을 돌려보낼 길은 있어야 하니 <b>예외</b>를 열되, 그 문을 여는 열쇠를 <b>경찰청장</b>에게 준 것이다. 인사 운영의 열쇠를 밖(행안부장관)에 주면 경찰 인사의 독자성이 무너진다. 5번에서 본 「독립성 대 실효성」의 저울이 여기서도 작동한다.",
+  src:"경찰공무원 임용령 §3 · 임용령 시행규칙 §27", chk:"일부"},
+
+ {id:"2026-실무-08",y:2026,s:"실무종합",n:8,topic:"승진 — 전사·순직자의 승진일",
+  ask:"「경찰공무원법」상 승진에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["승진후보자 명부에 등재된 사람이 승진임용 전에 전사하거나 순직한 경우에는 그 사망일 다음 날을 승진일로 하여 승진 예정 계급으로 승진한 것으로 본다.",
+        "근속승진한 경찰공무원이 근무하는 기간에는 그에 해당하는 직급의 정원이 따로 있는 것으로 보고, 종전 직급의 정원은 감축된 것으로 본다.",
+        "총경 이하의 경찰공무원에 대해서는 대통령령으로 정하는 바에 따라 계급별로 승진대상자 명부를 작성하여야 한다.",
+        "경찰공무원은 바로 아래 하위계급에 있는 경찰공무원 중에서 근무성적평정·경력평정, 그 밖의 능력을 실증하여 승진임용한다. 다만 해양경찰청장을 보하는 경우 치안감을 치안총감으로 승진임용할 수 있다."],
+  ans:"①",
+  jd:["① X — 승진일은 사망일의 <b>전날</b>이다. 「다음 날」이 아니다.",
+      "② O — 근속승진자의 정원 특례(§16②).",
+      "③ O — §15③ 계급별 승진대상자 명부.",
+      "④ O — §15① 실증 승진과 해양경찰청장 보임 시의 특례."],
+  trap:"T2 시점 한 글자",
+  ai:"「전날」과 「다음 날」은 한 낱말 차이인데 <b>결과가 정반대</b>다. 다음 날로 하면 <b>죽은 뒤에</b> 승진하는 셈이 되고, 전날로 해야 <b>살아 있는 상태에서</b> 승진한 것이 된다. 출제자는 이 한 글자만 건드렸다.<br>이런 지문은 외워서 막는 게 아니라 <b>취지로</b> 막는다. 취지를 알면 「다음 날」이 읽는 순간 어색해진다.",
+  read:"시점을 다루는 지문은 <b>기산점·기간·만료</b> 세 자리 중 하나가 바뀐다. 여기서는 기산점이다.<br>15번(공고문서 「있은 날부터 / 다음 날부터」), 20번(수사종결 통지 「송부한 날부터 / 결정한 날부터」), 13번(손실보상 60일·20일)이 모두 같은 종류다. 대응법: <b>날짜·기간이 나오면 그 앞의 조사(「부터」 앞에 무엇이 붙었나)를 함께 읽는다.</b> 숫자만 맞는지 보고 넘어가면 기산점 바꿔치기를 못 잡는다.",
+  memo:"승진 특례 세 가지를 묶어 둔다.<br>· <b>전사·순직</b> → 사망일 <b>전날</b> 승진(예우)<br>· <b>근속승진</b> → 근무 기간 중 그 직급 정원이 따로 있는 것으로 봄(정원 특례)<br>· <b>해양경찰청장</b> 보임 → 치안감 → 치안총감 승진 가능(한 계급 건너뛰기 아님, 바로 위 계급)<br>승진 종류 넷: <b>시험·심사·특별·근속</b>. 경무관 이하는 심사, 경정 이하는 시험 병행.",
+  law:"왜 하필 <b>전날</b>인가. 승진은 <b>살아 있는 공무원</b>에게 하는 처분이다. 사망하면 공무원 신분이 소멸하므로, 사망일이나 그 다음 날에는 승진시킬 대상이 없다. 그래서 신분이 살아 있던 마지막 날, 곧 <b>사망일 전날</b>로 시점을 당긴다.<br>이것은 단순한 형식이 아니라 유족 보상과 직결된다. 승진 예정 계급으로 승진한 것으로 보면 그 계급을 기준으로 <b>유족연금·보상금</b>이 산정된다. 「예우」라는 말이 실제 돈과 계급으로 이어지는 조문이다. 법이 시점 하나를 왜 그렇게 정했는지 물으면 대개 이런 실질적 이유가 나온다.",
+  src:"경찰공무원법 §15·§16(전사·순직 특례 조문번호 미대조)", chk:"일부"},
+
+ {id:"2026-실무-09",y:2026,s:"실무종합",n:9,topic:"경찰법의 법원 — 조례 제정의 주체",
+  ask:"경찰법의 법원에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["일반적으로 승인된 국제법규는 국내법과 같은 효력을 가진다.",
+        "법규명령은 행정권이 정립하는 일반·추상적인 규정으로서 법규성을 가지는 것을 말한다.",
+        "위임명령은 법률이나 상위명령에서 구체적으로 범위를 정한 개별적인 위임이 있을 때에 가능하다.",
+        "지방자치단체의 장은 법령의 범위에서 그 사무에 관하여 조례를 제정할 수 있다. 다만 주민의 권리 제한 또는 의무 부과에 관한 사항이나 벌칙을 정할 때에는 법률의 위임이 있어야 한다."],
+  ans:"④",
+  jd:["① O — 헌법 §6①. 조약과 일반적으로 승인된 국제법규는 국내법과 같은 효력.",
+      "② O — 법규명령의 정의(대외적 구속력 있음). 행정규칙과의 차이가 여기 있다.",
+      "③ O — 위임명령은 개별적·구체적 위임이 있어야 한다(포괄위임 금지).",
+      "④ X — 조례를 제정하는 주체는 <b>지방자치단체</b>다(지방자치법 §28①). 「지방자치단체의 <b>장</b>」이 아니다. 뒷부분(권리 제한·의무 부과·벌칙은 법률 위임 필요)은 조문 그대로다."],
+  trap:"T1 주어 바꾸기",
+  ai:"문장의 9할이 조문 원문이고, 바뀐 것은 주어에 붙은 <b>「의 장」 세 글자</b>다. 뒤에 나오는 단서(권리 제한·벌칙은 법률 위임)가 정확해서 지문 전체가 믿음직하게 읽힌다. <b>정확한 부분이 길수록 바뀐 한 곳이 안 보인다</b> — 이 시험 전체를 관통하는 원리다.",
+  read:"긴 지문일수록 옳을 확률이 높다는 통념은 절반만 맞다. 정확히는 <b>「긴 지문은 대부분 원문이고, 틀렸다면 딱 한 곳만 틀렸다」</b>이다. 그러니 긴 지문은 <b>전체 인상</b>이 아니라 <b>네 자리</b>만 찍어서 본다 — <b>주어 · 숫자 · 「다만」 · 「할 수 있다/하여야 한다」</b>.<br>여기서는 첫 번째 자리(주어)에서 걸린다. 「지방자치단체의 장은 ~ 조례를 제정할 수 있다」에서 주어에 밑줄을 긋고 <b>「이 주체가 이 행위를 할 수 있나」</b>를 묻는 순간 끝난다. 조례는 의회 의결 사항이니 단체장이 제정할 수 없다.",
+  memo:"자치입법 두 짝을 붙여서 외운다.<br>· <b>조례</b> — 만드는 주체 <b>지방자치단체</b>(실제로는 지방의회 의결) / 근거 지방자치법 §28 / 권리 제한·의무 부과·벌칙은 <b>법률의 위임</b> 필요<br>· <b>규칙</b> — 만드는 주체 <b>지방자치단체의 장</b> / 근거 §29 / 조례가 위임한 범위 안<br>한 줄로: <b>「조례는 의회, 규칙은 장」</b>. 이 한 줄이면 주어 바꿔치기는 영원히 안 걸린다.<br>법원(法源) 체계도 같이 — 성문법원: 헌법·법률·조약/국제법규·법규명령(위임·집행)·자치법규(조례·규칙). 불문법원: 관습법·판례법·조리.",
+  law:"왜 조례는 의회가 만들고 규칙은 장이 만드는가. 조례는 <b>주민의 권리·의무에 직접 영향</b>을 주는 자치입법이다. 국가 차원에서 법률을 국회가 만드는 것과 같은 이치로, 주민이 뽑은 대표기관인 <b>지방의회</b>가 만들어야 민주적 정당성이 선다.<br>단서가 붙은 이유도 같다. 헌법 §37②은 기본권 제한을 <b>법률</b>로 하도록 정했다. 조례는 법률이 아니므로, 권리를 제한하거나 벌칙을 두려면 <b>법률의 위임</b>이라는 다리를 놓아야 한다. 그래서 조례로 과태료는 정할 수 있어도(지방자치법이 일반 위임) 형벌은 개별 법률의 위임 없이는 못 정한다. <b>「기본권 제한은 법률로」</b>라는 한 원칙이 조례·위임명령(③)·포괄위임금지를 전부 설명한다.",
+  src:"지방자치법 §28① · 헌법 §6①", chk:"확인"},
+
+ {id:"2026-실무-10",y:2026,s:"실무종합",n:10,topic:"행정기본법 §37 처분의 재심사 — 제재처분은 제외",
+  ask:"「행정기본법」 제37조(처분의 재심사)에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["당사자는 처분(제재처분 및 행정상 강제를 포함한다)이 쟁송을 통하여 다툴 수 없게 된 경우라도 당사자에게 유리한 결정을 가져다주었을 새로운 증거가 있는 경우에는 해당 처분을 한 행정청에 취소·철회 또는 변경하여 줄 것을 신청할 수 있다.",
+        "처분의 재심사 신청은 해당 처분의 절차·행정심판·행정소송 및 그 밖의 쟁송에서 당사자가 중대한 과실 없이 제37조 제1항 각 호의 사유를 주장하지 못한 경우에만 할 수 있다.",
+        "처분의 재심사 신청은 당사자가 제37조 제1항 각 호의 사유를 안 날부터 60일 이내에 하여야 한다. 다만 처분이 있은 날부터 5년이 지나면 신청할 수 없다.",
+        "처분의 재심사 결과 중 처분을 유지하는 결과에 대해서는 행정심판·행정소송 및 그 밖의 쟁송수단을 통하여 불복할 수 없다."],
+  ans:"①",
+  jd:["① X — §37① 괄호는 「<b>제재처분 및 행정상 강제는 제외한다</b>」이다. 지문은 「포함한다」로 뒤집었다.",
+      "② O — §37② 보충성 요건.",
+      "③ O — §37③ 안 날 60일 / 처분일 5년.",
+      "④ O — §37⑤ 유지 결과에는 불복 불가."],
+  trap:"T8 제외 → 포함",
+  ai:"괄호 안 한 낱말을 뒤집었다. <b>괄호는 눈이 건너뛰는 자리</b>이고 출제자는 그것을 안다. 규칙 하나를 세워 두면 좋다 — <b>조문 괄호 안에 「제외한다」가 있으면 그 조문은 반드시 반전 문제로 나온다.</b> 평소에 조문을 읽을 때 괄호를 형광펜으로 따로 칠해 두는 이유가 이것이다.",
+  read:"①의 문장은 <b>괄호가 문장 한복판에</b> 들어 있다. 「당사자는 처분<b>(…)</b>이 쟁송을 통하여 다툴 수 없게 된 경우라도…」 — 괄호를 건너뛰고 읽어도 문장이 매끄럽게 이어지도록 설계돼 있다. 그래서 괄호를 안 읽게 된다.<br>훈련법: 법령 지문에서 <b>괄호를 만나면 일부러 멈추고 괄호 안만 따로 읽는다.</b> 괄호는 대개 ①정의 ②포함/제외 ③예외를 담는데, 셋 다 시험에 나오는 자리다. 이 시험에서도 32번(개인형 이동장치 정의 괄호), 34번(주정차 금지 단서 괄호)이 같은 구조다.",
+  memo:"재심사 조문은 <b>「누가·언제·무엇을·그 다음」</b> 네 칸으로.<br>· <b>대상</b> — 불가쟁력이 생긴 처분. 단 <b>제재처분·행정상 강제·법원 확정판결이 있는 경우는 제외</b><br>· <b>요건</b> — 새로운 증거 등 §37① 각 호 사유 + 중대한 과실 없이 주장하지 못했을 것(보충성)<br>· <b>기간</b> — 안 날 <b>60일</b> / 처분일 <b>5년</b><br>· <b>처리</b> — 90일(합의제 180일) 이내 통지, 한 차례 연장 가능<br>· <b>불복</b> — <b>유지</b> 결과에는 불복 <b>불가</b><br>숫자 고리: <b>60일 · 5년 · 90일</b>.",
+  law:"재심사는 <b>불가쟁력에 뚫은 예외 통로</b>다. 쟁송기간이 지나면 처분은 더 못 다투는 것이 원칙인데(법적 안정성), 나중에 결정적 증거가 나온 경우까지 막으면 너무 가혹하니 문을 조금 열어 준 것이다.<br>그런데 왜 <b>제재처분과 행정상 강제는 뺐을까.</b> 이들은 이미 <b>행정심판·행정소송·이의신청</b>이라는 정식 불복 절차가 촘촘하게 마련돼 있고, 침익적 처분이라 상대방이 다툴 유인도 충분하다. 여기에 재심사까지 얹으면 제재의 실효성이 무너지고 법률관계가 언제까지나 흔들린다. <b>「구제 통로가 이미 있는 곳에는 새 통로를 뚫지 않는다」</b>는 것이 제외의 이유다.",
+  prac:"운전면허 취소·정지는 <b>제재처분</b>이므로 재심사 대상이 아니다. 민원인이 「행정기본법으로 다시 봐 달라」고 하면 이 조문으로 답한다. 갈 길은 <b>이의신청(도교법)·행정심판·행정소송</b>이고, 각각 기간이 따로 있다는 것까지 안내해야 민원이 두 번 오지 않는다.",
+  src:"행정기본법 §37", chk:"확인"},
+
+ {id:"2026-실무-11",y:2026,s:"실무종합",n:11,tr:true,topic:"경직법 §4 보호조치 — 3호에만 붙은 단서",
+  ask:"「경찰관 직무집행법」 제4조(보호조치)에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["보호조치를 필요로 하는 피구호자에 해당하는지는 구체적인 상황을 고려하여 경찰관 평균인을 기준으로 판단하되, 그 판단은 보호조치의 취지와 목적에 비추어 현저하게 불합리하여서는 아니 된다.",
+        "미아·병자·부상자 등으로서 적당한 보호자가 없으며 응급구호가 필요하다고 인정되는 사람은 본인이 구호를 거절하더라도 보호조치를 할 수 있다.",
+        "술에 취한 상태로 인하여 자기 또는 타인의 생명·신체와 재산에 위해를 미칠 우려가 있는 피구호자에 대한 보호조치는 경찰 행정상 즉시강제에 해당한다.",
+        "경찰관이 응급의 구호를 요하는 자를 보건의료기관에 긴급구호요청을 하고 보건의료기관이 이에 따라 치료행위를 하였다고 하더라도, 국가와 보건의료기관 사이에 치료위임계약이 체결된 것으로는 볼 수 없다."],
+  ans:"②",
+  jd:["① O — 대법원 2012. 12. 13. 2012도11162. 판단 기준은 「경찰관 평균인」, 한계는 「현저히 불합리하지 않을 것」.",
+      "② X — 3호에는 <b>「본인이 구호를 거절하는 경우는 제외한다」</b>는 단서가 붙어 있다(§4①3 단서). 거절하면 강제할 수 없다.",
+      "③ O — 주취자 보호조치는 <b>즉시강제</b>. 발동·행사 요건을 엄격히 본다(2012도11162).",
+      "④ O — 대법원 1994. 2. 22. 93다4472. 긴급구호요청은 치료위임계약이 아니다."],
+  trap:"T3 단서 지우기",
+  ai:"§4①의 세 호 가운데 <b>3호에만</b> 단서가 있다. 출제자는 본문만 옮기고 단서를 잘라냈다. 이 지문이 무서운 이유는 <b>현장 감각과 반대로 읽히기 때문</b>이다. 다친 사람을 두고 갈 수는 없다는 직업적 본능이 「거절해도 보호해야지」 쪽으로 손을 끌어당긴다. 법은 그 반대다.",
+  read:"세 호를 나란히 놓고 <b>어디에만 단서가 붙었는지</b>를 보는 것이 이 문항의 독해다.<br>· 1호 정신착란·술 취한 상태 → 자기 또는 <b>타인</b>에게 위해<br>· 2호 자살 시도 → <b>자기</b>에게 위해<br>· 3호 미아·병자·부상자 → 위해가 아니라 <b>보호자 부재</b><br>1·2호는 <b>위해</b>가 전제라 본인 의사와 무관하게 막아야 하고, 3호는 위해가 아니라 <b>돌볼 사람이 없다</b>는 것이 전제다. 위험이 없으니 본인 의사를 꺾을 근거도 없다. <b>요건이 다르면 효과도 다르다</b> — 이 감각이 서면 단서의 위치가 논리로 기억된다.",
+  memo:"§4 숫자와 짝을 한 줄로.<br>· 대상 3호: <b>①정신착란·주취(타인 위해 포함) ②자살기도 ③미아·병자·부상자(본인 거절 시 제외)</b><br>· 경찰관서 보호 <b>24시간</b> 초과 금지<br>· 임시영치 <b>10일</b> 초과 금지<br>· 연고자 통지 → <b>지체 없이</b>, 공중보건의료기관·공공구호기관 인계 시 <b>즉시</b> 소속 경찰서장에게 보고<br>고리: <b>「3호 · 24시간 · 10일」</b>.",
+  law:"보호조치는 <b>즉시강제</b>다. 급박해서 의무를 명할 겨를이 없을 때 곧바로 몸에 힘을 쓰는 작용이니, 요건을 넓게 잡으면 그 순간 <b>영장 없는 신체 구속</b>이 된다. 그래서 판례는 「불가피한 최소한도 안에서만」이라고 못 박았다(2012도11162).<br>3호 단서는 그 긴장의 산물이다. 위해가 없는 사람을 의사에 반해 데려가는 것은 보호가 아니라 <b>자유의 침해</b>가 되기 쉽다. 성인은 자기 몸에 대해 스스로 결정할 자유가 있고, 그 자유는 「너를 위해서」라는 말로도 함부로 꺾을 수 없다. 법이 「본인이 거절하면 제외」라고 쓴 순간, 그 자유가 경찰의 선의보다 앞선다고 선언한 것이다.<br>같은 긴장이 33번 ④(위법한 보호조치 뒤의 음주측정)로 이어진다. <b>보호조치가 무너지면 그 위에 쌓은 측정도 무너진다.</b>",
+  prac:"취객이 「나 안 갈 거야」 하는 것은 <b>1호</b>라 위해 우려가 있으면 강제할 수 있다. 다친 사람이 「병원 안 갑니다」 하면 <b>3호 단서</b>라 강제하지 못한다. 이때 할 일은 두 가지다 — <b>①구호 거절 사실과 시각을 기록</b>하고 <b>②연고자 연락</b>으로 넘어간다. 그 기록이 나중에 「왜 안 데려갔느냐」는 물음에 대한 답이 된다.<br>33번 ④와 세트로 본다. 보호조치의 근거를 적어 두지 않으면 뒤이은 음주측정 요구까지 통째로 위법해질 수 있다.",
+  src:"경직법 §4① · 대법원 2012도11162 · 대법원 93다4472", chk:"확인", go:{g:"ref",p:"laws",q:"보호조치"}},
+
+ {id:"2026-실무-12",y:2026,s:"실무종합",n:12,tr:true,topic:"경찰착용기록장치 — 교통단속 현장에 붙은 단서",
+  ask:"「경찰관 직무집행법」 및 「경찰착용기록장치 운영 등에 관한 규정」에 따라 경찰착용기록장치를 사용할 수 있는 경우로 가장 적절하지 않은 것은?",
+  opts:["범죄 수사를 위하여 필요한 경우로서 범행 중이거나 범행 직전 또는 직후이고, 증거보전의 필요성 및 긴급성이 있는 경우",
+        "경찰착용기록장치에 기록되는 대상자로부터 그 기록의 요청 또는 동의를 받은 경우",
+        "「도로교통법」에 따른 교통법규 위반 행위 단속이 이루어지는 현장에서 범죄수사를 위하여 긴급히 증거를 수집하거나 현장 기록이 필요한 경우",
+        "「국민보호와 공공안전을 위한 테러방지법」 제2조 제6호에 따른 대테러활동을 하는 경우로서 범죄 발생 시 사회적 파급력·영향력이 높을 것으로 예상되는 경우"],
+  ans:"③",
+  jd:["① O — 경직법 §10의5① 2호(범행 중·직전·직후 + 증거보전 필요성·긴급성).",
+      "② O — §10의5① 4호(기록대상자의 요청·동의).",
+      "③ X — 교통단속 현장은 대통령령 §2 3호 <b>가목</b>인데, 단서가 붙어 있다. <b>「가목(교통단속)과 다목(집회·시위)의 경우에는 범죄수사를 위하여 긴급히 증거를 수집할 필요가 있는 경우만 해당한다」</b>. 「현장 기록이 필요한 경우」는 빠진다.",
+      "④ O — 대통령령 §2 4호 나목(대테러활동 + 사회적 파급력)."],
+  trap:"T3 단서 지우기 · 2024년 신설 조문",
+  ai:"이 시험의 <b>최신 개정 출제</b>다. 2024. 1. 30. 신설된 경직법 §10의5와 그 대통령령을 함께 봐야 풀린다. 출제자는 대통령령 3호 <b>본문</b>(「긴급히 증거를 수집하거나 현장 기록이 필요한 경우」)을 그대로 옮기고, 그 아래 붙은 <b>단서</b>만 지웠다.<br>본문만 보면 완벽하게 맞는 문장이라 저항 없이 읽힌다. <b>개정 조문은 단서까지 읽어야 한다</b> — 새로 만든 조문일수록 국회·법제처가 우려를 단서에 담아 두기 때문이다.",
+  read:"「A하거나 B가 필요한 경우」처럼 <b>선택적 병렬(~거나)</b>이 보이면 둘 중 하나가 잘려 나갔거나 덧붙었는지 의심한다. 여기서는 원문이 <b>A만</b> 허용하는데 지문이 <b>A거나 B</b>로 넓혔다.<br>더 좋은 방법은 <b>목록에서 튀는 항목 찾기</b>다. ①②④는 전부 「범죄·긴급·위험」 냄새가 나는데, ③에만 「현장 기록」이라는 <b>일상적·상시적</b> 낱말이 섞여 있다. 나머지와 결이 다른 하나가 답인 경우가 많다. 낱말의 온도 차이를 느끼는 것도 독해다.",
+  memo:"바디캠 근거를 <b>법과 영으로</b> 나눠 외운다.<br><b>법 §10의5① (1~9호)</b> — 체포·구속 / 범행 중·직전·직후 + 증거보전 긴급 / 위험한 사태 / <b>대상자 요청·동의</b> / 응급구호 / 범죄 긴급 예방·제지 / 해상검문검색 / 수난구호 / <b>그 밖에 대통령령</b><br><b>대통령령 §2</b> — 1호 폭언·폭행 우려 / 2호 학대·여성폭력·보복범죄 등 긴급 예방·제지 / <b>3호 현장 5곳</b>(가 교통단속·나 불법어획 방류명령·다 집회시위·라 풍속영업 검사·마 해상항행 보호조치) <b>※ 가·다는 「긴급 증거수집」만</b> / 4호 주요인사 경호·대테러 / 5호 재난 현장 교통확보 / 6호 급박한 생명·신체·재산<br>외울 것은 딱 하나 — <b>「교통과 집회는 좁게」</b>.",
+  law:"왜 하필 <b>교통단속과 집회·시위</b>만 좁혔을까. 이 둘은 <b>매일, 대량으로, 불특정 다수를 상대로</b> 벌어지는 현장이다. 여기서 「현장 기록이 필요하면 찍을 수 있다」고 열어 주면 바디캠은 사실상 <b>상시 감시 장치</b>가 된다. 지나가는 시민의 얼굴과 차량번호가 근거 없이 쌓인다.<br>집회는 여기에 하나가 더 붙는다. 촬영당한다는 느낌 자체가 참가를 망설이게 만드는 <b>위축효과</b>를 낳아 집회의 자유를 실질적으로 제약한다. 그래서 국회는 이 두 현장에 대해 「기록용은 안 되고 <b>수사용 긴급 증거수집</b>일 때만」이라는 빗장을 걸었다.<br>정리하면 <b>목적이 수사면 열리고, 목적이 기록이면 닫힌다.</b> 이 한 문장이 단서 전체의 뜻이다.",
+  prac:"교통 현장에서 바디캠을 켤 수 있는 자리는 <b>범죄 단속</b>이다. 음주·무면허·난폭·측정거부처럼 형사입건으로 가는 건은 「긴급 증거수집」에 해당한다. 반면 신호·과속 같은 <b>단순 범칙행위</b> 현장을 「나중에 시비 붙을까 봐」 상시 촬영하는 것은 이 조문 밖이다.<br>다만 <b>폭언·폭행 우려</b>가 있으면 대통령령 1호라는 <b>별도 근거</b>로 켤 수 있다. 실무에서는 이쪽이 훨씬 자주 쓰인다. 켤 때는 촬영 사실을 <b>말로 고지</b>하고 표시가 드러나게 한다.",
+  src:"경직법 §10의5 · 경찰착용기록장치 운영 등에 관한 규정 §2", chk:"확인"},
+
+ {id:"2026-실무-13",y:2026,s:"실무종합",n:13,topic:"손실보상 — 결정기간·자료보완·각하",
+  ask:"「경찰관 직무집행법」 및 동법 시행령상 손실보상에 관한 설명으로 옳은 것은 모두 몇 개인가?",
+  bx:["㉠ 손실보상을 청구할 수 있는 권리는 손실이 있음을 안 날부터 3년, 손실이 발생한 날부터 5년간 행사하지 아니하면 시효의 완성으로 소멸한다.",
+      "㉡ 보상금 지급 청구서를 받은 손실보상 결정권자는 특별한 사유가 없으면 받은 날부터 60일 이내에 손실보상심의위원회의 심의·의결에 따라 보상 여부 및 보상금액을 결정해야 한다. 다만 부득이한 사유로 60일 이내에 결정할 수 없을 때에는 그 기간이 끝나는 날의 다음 날부터 20일의 범위에서 한 차례만 연장할 수 있다.",
+      "㉢ 보상금 지급 청구서를 받은 결정권자는 청구인에게 자료 보완을 요구할 수 있으며, 보완된 자료의 제출에 걸리는 기간은 ㉡에 따른 결정기간에 산입한다.",
+      "㉣ 손실보상 결정권자는 청구인이 같은 청구 원인으로 보상 신청을 하여 보상금 지급 여부에 대하여 결정을 받은 경우에는 그 청구를 기각하는 결정을 해야 한다."],
+  opts:["1개","2개","3개","4개"], ans:"② 2개",
+  jd:["㉠ O — 경직법 §11의2②. 안 날 3년 / 발생일 5년.",
+      "㉡ O — 시행령 §10④. 60일 + 20일 한 차례 연장.",
+      "㉢ X — 보완 자료 제출에 걸린 기간은 결정기간에 <b>산입하지 않는다</b>(§10⑤).",
+      "㉣ X — 같은 원인으로 이미 결정을 받은 청구는 <b>각하</b>한다(§10⑥). 기각이 아니다."],
+  trap:"T8 산입 반전 · T6 각하↔기각",
+  ai:"둘 다 <b>2025. 4. 29. 개정</b>으로 항 번호가 새로 붙은 최신 조문이다. 개정 직후의 조문은 거의 반드시 나온다. ㉢은 「산입한다 / 하지 않는다」 한 낱말, ㉣은 「기각 / 각하」 두 글자를 뒤집었다.<br>개수 문제이므로 넷 중 둘만 잡아도 답이 나오지 않는다. <b>넷 모두에 O·X를 찍어야</b> 개수가 확정된다. 개수형에서 「두 개는 확실히 O니까 답은 최소 2개」 식으로 넘겨짚으면 반드시 틀린다.",
+  read:"㉣의 「기각」과 「각하」는 법률 용어의 기본 짝이라 <b>뜻으로</b> 갈린다.<br>· <b>각하</b> — 본안을 <b>보지 않고</b> 문을 닫는 것(요건 불비)<br>· <b>기각</b> — 본안을 <b>보고 나서</b> 이유 없다고 하는 것<br>「같은 원인으로 이미 결정을 받았다」면 본안을 다시 볼 이유가 없다. 그러니 <b>각하</b>다. 조문을 몰라도 낱말의 뜻만으로 풀린다.<br>㉢도 마찬가지다. 「보완을 요구할 수 있다」와 「그 기간을 산입한다」를 이어 읽으면 <b>행정청이 자료를 늦게 요구할수록 자기 결정기간이 줄어드는</b> 이상한 결과가 된다. 제도가 그렇게 설계될 리 없다. <b>결과가 이상하면 그 지문이 틀렸다.</b>",
+  memo:"손실보상 숫자 세트.<br>· 소멸시효 <b>안 날 3년 / 발생일 5년</b><br>· 결정 <b>60일</b>, 부득이하면 <b>20일</b> 한 차례 연장<br>· 자료 보완 기간은 <b>산입 안 함</b><br>· 같은 원인 재청구 → <b>각하</b><br>· 결정 통지 <b>10일</b> 이내, 지급 청구 후 <b>지급</b><br>· 위원회 <b>5~7명</b>, 위원 과반수는 <b>경찰공무원이 아닌 사람</b><br>고리: <b>「3·5 / 60·20 / 10」</b>.",
+  law:"손실보상은 <b>적법한</b> 공권력 행사로 생긴 특별한 희생을 국가가 메워 주는 제도다(위법한 침해는 국가배상이다). 경찰이 범인을 쫓다 남의 대문을 부순 경우 — 조치는 적법했지만 그 사람만 손해를 입었으니 보상한다.<br>절차 규정이 촘촘한 이유는 이 제도가 <b>돈이 나가는 제도</b>이기 때문이다. 60일이라는 기한은 <b>피해자를 오래 기다리게 하지 않기 위한</b> 것이고, 자료 보완 기간을 빼 주는 것은 <b>청구인이 늦게 낸 책임을 행정청에 지우지 않기 위한</b> 것이다. 각하 규정은 <b>같은 사건이 무한 반복되는 것을 막는</b> 장치다. 셋 다 「누구의 책임인가」로 방향이 정해져 있다. 그 방향을 알면 숫자와 낱말이 저절로 붙는다.",
+  src:"경직법 §11의2 · 시행령 §10④~⑥", chk:"확인"},
+
+ {id:"2026-실무-14",y:2026,s:"실무종합",n:14,topic:"조직편성의 원리 — 통솔범위 결정요인",
+  ask:"경찰 조직편성의 원리에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["분업의 원리란 업무를 성질과 종류별로 구분하여 한 사람에게 한 가지의 동일한 업무만을 전담토록 하는 원리를 말한다.",
+        "단순반복업무를 담당하는 조직의 경우 통솔범위가 좁지만, 전문적 사무를 담당하는 조직의 경우 통솔범위가 넓다.",
+        "계층제 원리는 조직 경직화를 초래하여 환경변화에 대한 신축적 대응을 어렵게 하고 새로운 기술·지식 등의 도입이 어려운 단점을 가진다.",
+        "무니(Mooney)는 조정의 원리를 중시하여 조정을 목표달성과 직결되는 조직의 「제1의 원리」라고 하였다."],
+  ans:"②",
+  jd:["① O — 분업(전문화)의 원리.",
+      "② X — <b>반대</b>다. 단순반복업무일수록 통솔범위가 <b>넓고</b>, 전문적·복잡한 사무일수록 <b>좁다</b>.",
+      "③ O — 계층제의 대표적 단점.",
+      "④ O — 무니의 「제1의 원리」."],
+  trap:"T5 상식 반전",
+  ai:"이 지문은 외워서 막는 게 아니라 <b>생각해서</b> 막는 것이다. 일이 단순하면 한 사람이 여러 명을 볼 수 있고, 일이 어려우면 몇 명밖에 못 본다 — 누구나 아는 이치다. 출제자는 그 이치를 그대로 뒤집었다.<br>정답률이 높은 문항이지만, <b>학설·원리 문제를 전부 암기로만 다룬 사람</b>은 오히려 헷갈린다. 외운 문장이 없으니 판단할 근거도 없기 때문이다. 원리 문제는 반드시 <b>「왜 그런가」</b>를 한 번 물어 두어야 한다.",
+  read:"「A는 ~하지만, B는 ~하다」라는 <b>대조 구문</b>은 두 항의 방향이 서로 반대여야 자연스럽다. 여기서는 방향 자체는 반대로 잘 써 놨는데(좁다/넓다) <b>어느 쪽에 붙였는지</b>가 뒤집혔다.<br>대조 구문을 만나면 <b>둘 중 하나만 검증</b>하면 된다. 「단순반복 = 통솔범위 넓다」 하나만 확인하면 나머지는 자동이다. 시간을 아끼는 독해다.",
+  memo:"통솔범위를 <b>넓히는</b> 조건을 한 묶음으로.<br>· 업무가 <b>단순·반복</b>적일수록 · 부하가 <b>한 장소</b>에 모여 있을수록 · 조직이 <b>안정</b>되어 있을수록 · <b>정보통신 기술</b>이 발달할수록 · 감독자가 <b>유능</b>할수록 · 계층 수가 <b>적을수록</b> → 넓다.<br>반대면 좁다. 「단순 · 한곳 · 안정 · 기술 · 유능 · 저층」 여섯 낱말.<br>조직편성 5원리도 함께 — <b>분업 · 계층제 · 명령통일 · 통솔범위 · 조정</b>. 조정은 무니의 <b>제1원리</b>이고, 나머지 넷에서 생긴 마찰을 봉합하는 자리다.",
+  law:"통솔범위와 계층제는 <b>서로를 잡아당기는 관계</b>다. 통솔범위를 넓히면 계층이 줄어 의사전달이 빨라지지만 감독이 성글어진다. 좁히면 감독은 촘촘해지나 계층이 늘어 결재가 길어진다. 조직 설계는 늘 이 저울 위에 있다.<br>경찰에서 이 저울이 특히 예민한 이유는 <b>현장성</b> 때문이다. 지구대·파출소는 순간 판단이 필요해 계층이 짧아야 하고, 수사·정보는 전문성과 통제가 필요해 계층이 길어진다. 같은 조직 안에 성격이 다른 두 구조가 공존한다. 그래서 무니가 말한 <b>조정</b>이 경찰에서 특히 「제1의 원리」가 된다 — 나눠 놓은 것을 다시 하나의 목표로 묶는 일이 조직의 성패를 가르기 때문이다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-15",y:2026,s:"실무종합",n:15,topic:"공문서 — 공고문서의 효력 발생 시기",
+  ask:"「행정업무의 운영 및 혁신에 관한 규정」상 공문서의 작성 및 처리에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["지시문서란 훈령·지시·예규·일일명령 등 행정기관이 그 하급기관이나 소속 공무원에 대하여 일정한 사항을 지시하는 문서를 말한다.",
+        "문서는 결재권자가 해당 문서에 서명(전자이미지서명·전자문자서명 및 행정전자서명을 포함한다)의 방식으로 결재함으로써 성립한다.",
+        "문서는 수신자에게 도달(전자문서의 경우는 수신자가 관리하거나 지정한 전자적 시스템 등에 입력되는 것을 말한다)됨으로써 효력을 발생한다.",
+        "공고문서는 그 문서에서 효력발생 시기를 구체적으로 밝히고 있지 않으면 그 고시 또는 공고 등이 있은 다음 날부터 5일이 경과한 때에 효력이 발생한다."],
+  ans:"④",
+  jd:["① O — §4 2호 지시문서의 정의.",
+      "② O — §6① 결재로 성립.",
+      "③ O — §6② 도달주의.",
+      "④ X — 「고시 또는 공고 등이 <b>있은 날부터</b> 5일이 경과한 때」이다(§6③). 「다음 날부터」가 아니다."],
+  trap:"T2 기산점 바꾸기",
+  ai:"8번(전사·순직 승진일)·20번(불송치 통지 기산점)과 같은 손이다. <b>숫자 5일은 그대로 두고 기산점만</b> 옮겼다. 숫자를 확인하는 습관은 있어도 <b>기산점을 확인하는 습관</b>은 없는 사람이 많아서 정답률이 낮다.",
+  read:"기간 규정은 언제나 <b>세 자리</b>로 되어 있다 — <b>①언제부터(기산점) ②얼마나(기간) ③언제 효력(만료)</b>. 지문을 읽을 때 이 셋을 손가락으로 짚는다.<br>「그 고시 또는 공고 등이 있은 <b>다음 날부터</b> <b>5일</b>이 <b>경과한 때</b>」 → 기산점만 다르다.<br>민법의 초일불산입 원칙(「다음 날부터」)에 익숙한 사람일수록 이 지문이 자연스럽게 읽힌다. 출제자가 노린 것이 바로 그 익숙함이다. <b>특별 규정은 일반 원칙과 다를 수 있다</b>는 것을 항상 염두에 둔다.",
+  memo:"문서 효력 세 가지를 한 줄로.<br>· <b>성립</b> — 결재한 때<br>· <b>효력</b> — 수신자에게 <b>도달</b>한 때(전자문서는 지정 시스템 입력 시)<br>· <b>공고문서</b> — 특별한 정함이 없으면 <b>있은 날부터 5일 경과</b><br>문서의 종류도 함께 — <b>공고문서 · 지시문서 · 법규문서 · 비치문서 · 민원문서 · 일반문서</b>.<br>지시문서 넷: <b>훈령 · 지시 · 예규 · 일일명령</b>.",
+  law:"왜 공고문서만 <b>5일</b>이라는 유예를 두는가. 일반 문서는 특정인에게 보내므로 도달하면 그 사람이 안 것으로 볼 수 있다. 그러나 공고는 <b>불특정 다수</b>를 상대로 게시판이나 관보에 올리는 것이라, 올린 순간 모두가 알았다고 볼 수 없다.<br>그래서 「알 만한 시간」을 법이 미리 정해 준 것이 5일이다. 도달주의(개별 통지)와 공고(일반 처분)의 차이가 이 5일에 담겨 있다. <b>「누구에게 보냈는가」가 「언제부터 효력인가」를 정한다</b>고 이해하면 두 조문이 하나로 묶인다.",
+  src:"행정업무의 운영 및 혁신에 관한 규정 §4·§6", chk:"확인"},
+
+ {id:"2026-실무-16",y:2026,s:"실무종합",n:16,topic:"행정절차법 — 규율 대상에 행정조사가 있는가",
+  ask:"「행정절차법」에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["「행정절차법」에서는 처분절차·신고절차·입법예고절차·행정조사절차 등을 규율하여 국민의 행정 참여를 도모하고 있다.",
+        "정보통신망을 이용한 송달은 송달받을 자가 동의하는 경우에만 한다. 이 경우 송달받을 자는 송달받을 전자우편주소 등을 지정하여야 한다.",
+        "정보통신망을 이용하여 전자문서로 송달하는 경우에는 송달받을 자가 지정한 컴퓨터 등에 입력된 때에 도달된 것으로 본다.",
+        "입법예고기간은 예고할 때 정하되, 특별한 사정이 없으면 40일(자치법규는 20일) 이상으로 한다."],
+  ans:"①",
+  jd:["① X — 행정절차법에 <b>행정조사절차는 없다</b>. 행정조사는 「행정조사기본법」이 따로 규율한다.",
+      "② O — §14③ 정보통신망 송달은 동의 + 주소 지정.",
+      "③ O — §15② 지정 컴퓨터 입력 시 도달 간주.",
+      "④ O — §43 입법예고 40일(자치법규 20일)."],
+  trap:"T10 소속 법률 바꾸기",
+  ai:"목록에 <b>있을 법한 이름</b>을 하나 슬쩍 끼운다. 「행정조사」는 이름부터 「행정절차」와 결이 같아 그럴듯하게 읽힌다. 그러나 행정조사는 <b>2007년에 제정된 독립 법률</b>(행정조사기본법)이 맡는다.<br>대응법은 하나다 — <b>법의 목차를 외운다.</b> 목차에 없으면 그 법이 규율하지 않는 것이다. 조문 하나하나가 아니라 <b>「이 법이 다루는 덩어리가 몇 개인가」</b>를 먼저 잡아 둔다.",
+  read:"「A·B·C·D <b>등을</b> 규율하여」에서 <b>「등」</b>은 출제자의 방패다. 「등이니까 다른 것도 들어갈 수 있지 않나」 하고 넘어가게 만든다. 그러나 「등」은 <b>같은 성질의 것</b>을 더하는 말이지, 다른 법률의 영역을 끌어오는 말이 아니다.<br>같은 원리가 32번(「자전거<b>등</b>」의 범위)에서도 쓰인다. 그쪽은 「등」이 있고 없고로 답이 갈린다. <b>「등」이라는 한 글자는 언제나 시험 자리다.</b>",
+  memo:"행정절차법이 다루는 <b>여덟 덩어리</b>를 외운다.<br><b>처분 · 신고 · 확약 · 위반사실 등의 공표 · 행정계획 · 행정상 입법예고 · 행정예고 · 행정지도</b><br>여기에 없는 것들: <b>행정조사</b>(행정조사기본법) · <b>행정대집행</b>(행정대집행법) · <b>정보공개</b>(정보공개법) · <b>개인정보</b>(개인정보보호법).<br>숫자도 함께 — 입법예고 <b>40일</b>(자치법규 <b>20일</b>), 행정예고 <b>20일</b>, 처분의 사전통지·의견제출 기간은 <b>10일 이상</b>.",
+  law:"행정절차법은 <b>「행정이 국민에게 무언가를 할 때 지켜야 할 순서」</b>를 정한 법이다. 처분·신고·공표·계획·지도는 모두 <b>국민을 향한</b> 작용이다.<br>행정조사는 성격이 다르다. 조사는 <b>정보를 얻기 위한</b> 작용이고, 조사 대상자의 협조·거부·강제 여부, 중복조사 제한, 조사계획 공개처럼 절차법과는 결이 다른 문제가 잔뜩 붙는다. 그래서 2007년에 독립 법률로 떼어 냈다.<br>정리하면 <b>절차법은 「처분으로 가는 길」, 조사기본법은 「정보를 모으는 길」</b>이다. 길이 다르니 법도 다르다.",
+  src:"행정절차법 §14·§15·§43", chk:"확인"},
+
+ {id:"2026-실무-17",y:2026,s:"실무종합",n:17,topic:"경찰 감찰 규칙 — 감찰 결과의 보고 상대",
+  ask:"「경찰 감찰 규칙」에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["감찰관은 소속 경찰기관의 관할구역 안에서 활동하여야 한다. 다만 상급 경찰기관의 장의 지시가 있는 경우에는 관할구역 밖에서도 활동할 수 있다.",
+        "감찰관은 감찰활동 결과 소속공무원의 의무위반행위, 불합리한 제도·관행, 선행·수범 직원 등을 발견한 경우 이를 소속 경찰기관의 감찰부서장에게 보고하여야 한다.",
+        "감찰관은 소속공무원의 의무위반사실에 대한 민원을 접수한 경우 접수일로부터 2개월 내에 신속히 처리하여야 한다. 다만 부득이한 사유로 기한 내에 처리할 수 없을 때에는 소속 경찰기관의 감찰부서장에게 보고하여 그 처리 기간을 연장할 수 있다.",
+        "감찰관은 검찰·경찰, 그 밖의 수사기관으로부터 수사개시 통보를 받은 경우에는 징계의결요구권자의 결재를 받아 해당 기관으로부터 수사결과의 통보를 받을 때까지 감찰조사·징계의결요구 등의 절차를 진행하지 아니할 수 있다.",],
+  ans:"②",
+  jd:["① O — 관할구역 원칙, 상급기관장 지시 시 예외.",
+      "② X — 감찰활동 결과의 보고 상대는 <b>소속 경찰기관의 장</b>이다. 「감찰부서장」으로 한 단계 낮췄다.",
+      "③ O — 민원 접수 2개월, 연장 가능(연장 보고는 감찰부서장).",
+      "④ O — 수사개시 통보 시 절차 중지 가능(재량)."],
+  trap:"T9 기관 → 부서장 격 낮추기",
+  ai:"같은 문항 안에 <b>「기관의 장」과 「감찰부서장」이 둘 다</b> 나온다(②와 ③). 그래서 어느 쪽이 어느 자리인지 헷갈리게 되어 있다. 출제자가 일부러 두 낱말을 섞어 놓은 것이다.<br>결재선·보고선 지문은 <b>「무엇을 누구에게」</b>를 한 쌍으로 묶어 외운다. 감찰 <b>결과</b>는 기관장에게, 민원 처리기간 <b>연장</b>은 감찰부서장에게 — 급이 다른 두 사안이 급이 다른 두 사람에게 간다.",
+  read:"결재·보고 조문을 읽을 때는 <b>「사안의 무게」와 「받는 사람의 급」이 맞는지</b> 본다. 감찰활동 결과에는 <b>의무위반·제도 개선·수범 직원 포상</b>이 다 들어 있다. 이 중 제도 개선과 포상은 감찰부서장 선에서 처리할 수 있는 일이 아니라 <b>기관장의 판단</b>이 필요하다. 사안의 무게가 보고선을 정한다.<br>반대로 ③의 「처리기간 연장」은 감찰 내부의 사무 진행 문제이니 부서장 선이 맞다. <b>무게가 다르면 받는 사람도 다르다</b> — 이 감각으로 읽으면 조문을 못 외웠어도 어색함이 잡힌다.",
+  memo:"감찰 규칙 숫자·주체.<br>· 활동 범위 — <b>관할구역 안</b>이 원칙, 상급기관장 지시 시 밖<br>· 감찰 결과 보고 → <b>소속 경찰기관의 장</b><br>· 민원 처리 <b>2개월</b>, 연장 보고는 <b>감찰부서장</b><br>· 수사개시 통보 → <b>징계의결요구권자</b> 결재로 절차 중지 <b>가능</b>(재량)<br>· 감찰관 신분보장 — 부적격 사유 없으면 <b>2년 이내</b> 전보 제한<br>· 조사 시 <b>변호인 참여</b> 신청 가능<br>고리: <b>「2개월 · 2년」</b>.",
+  law:"감찰은 <b>조직 내부의 자기 통제</b>다. 자기 통제는 두 방향에서 무너진다 — 감찰이 <b>너무 약하면</b> 제 식구 감싸기가 되고, <b>너무 세면</b> 인사 보복의 도구가 된다.<br>규칙이 보고선을 <b>기관장</b>으로 올려 둔 것은 앞쪽을 막기 위해서다. 감찰부서 안에서 결과가 소화되면 밖에서 아무도 모른다. 기관장까지 올려야 조직 차원의 책임이 생긴다. 반대로 감찰관에게 <b>2년 전보 제한</b>과 변호인 참여 같은 절차를 둔 것은 뒤쪽을 막기 위해서다.<br>이 문항은 원문을 확보하지 못해 <b>[미확인]</b>으로 둔다. 훈령은 국가법령정보센터 한글주소로 열리지 않아 별도 경로가 필요하다.",
+  src:"경찰 감찰 규칙(훈령 원문 미대조)", chk:"미확인"},
+
+ {id:"2026-실무-18",y:2026,s:"실무종합",n:18,topic:"청탁금지법 — 외부강의 사례금 상한의 대상",
+  ask:"「부정청탁 및 금품등 수수의 금지에 관한 법률」 및 동법 시행령에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["「국가공무원법」 또는 「지방공무원법」에 따른 공무원과 그 밖에 다른 법률에 따라 그 자격·임용·교육훈련·복무·보수·신분보장 등에 있어서 공무원으로 인정된 사람은 공직자등 개념에 포함된다.",
+        "공직자등은 직무 관련 여부 및 기부·후원·증여 등 그 명목에 관계없이 동일인으로부터 1회에 100만 원 또는 매 회계연도에 300만 원을 초과하는 금품등을 받거나 요구 또는 약속해서는 아니 된다.",
+        "각급 학교의 장과 교직원 및 학교법인의 임직원의 외부강의등 사례금 상한액은 40만 원이다.",
+        "부정청탁을 받고 그에 따라 직무를 수행한 공직자등은 2년 이하의 징역 또는 2천만 원 이하의 벌금에 처한다."],
+  ans:"③",
+  jd:["① O — §2 공직자등의 범위.",
+      "② O — §8① 1회 100만 원 / 회계연도 300만 원.",
+      "③ X — 각급 학교장·교직원·학교법인 임직원의 외부강의 사례금 상한은 <b>시간당 100만 원</b>이다. <b>40만 원은 공무원·공직유관단체 임직원</b>의 기준이다. 두 집단의 금액을 맞바꿨다.",
+      "④ O — §22② 2년 이하 징역 또는 2천만 원 이하 벌금."],
+  trap:"T6 대상 바꿔치기",
+  ai:"금액 두 개를 그대로 두고 <b>대상 집단만</b> 맞바꿨다. 숫자를 외운 사람도 「누구에게 붙는 숫자인지」까지는 안 외운 경우가 많다.<br>규칙: <b>금액 지문은 「얼마」보다 「누구에게」를 먼저 본다.</b> 이 시험에서 금액·기간이 나오는 지문(13·15·18·23·26·40번)은 전부 대상·기산점 쪽이 함정이었다.",
+  read:"③의 문장 구조는 「<b>A와 B 및 C의</b> 외부강의등 사례금 상한액은 <b>N만 원</b>이다」이다. 주어부가 길어서 읽는 사람의 주의력이 <b>맨 끝 숫자</b>에 도달할 때쯤엔 이미 앞이 흐려져 있다. 출제자는 이 구조를 알고 쓴다.<br>대응법: <b>주어부가 긴 지문은 주어를 먼저 요약한 뒤 서술어를 읽는다.</b> 「학교 쪽 사람들 → 얼마?」로 압축해 놓고 숫자를 보면, 「40만 원」이 공무원 기준이라는 게 바로 떠오른다.",
+  memo:"청탁금지법 숫자 표.<br>· 금품 — <b>1회 100만 / 회계연도 300만</b> 초과 금지(직무 관련 없어도)<br>· 직무 관련 있으면 <b>100만 이하라도 금지</b><br>· 예외 가액(시행령) — 음식물 <b>3만</b> / 선물 <b>5만</b>(농수산물·가공품 <b>15만</b>) / 경조사비 <b>5만</b>(화환·조화 <b>10만</b>)<br>· 외부강의 사례금 — 공무원·공직유관단체 <b>40만</b> / 각급 학교·학교법인·언론사 <b>100만</b>(시간당)<br>· 벌칙 — 부정청탁 수행 <b>2년/2천만</b>, 1회 100만 초과 수수 <b>3년/3천만</b><br>고리: <b>「3·5·5(10·15) / 40 대 100 / 2·2, 3·3」</b>.",
+  law:"왜 학교와 언론은 상한이 더 높은가. 청탁금지법은 <b>공무원</b>을 기본 대상으로 만들어졌고, 사립학교 교직원과 언론인은 2015년 입법 과정에서 <b>「공적 성격이 크다」</b>는 이유로 뒤늦게 끌려 들어왔다.<br>그러나 이들은 공무원이 아니다. 교수의 강연, 기자의 기고는 <b>직업 활동의 일부</b>이고 시장에서 값이 매겨진다. 공무원과 같은 40만 원을 강제하면 직업의 자유를 지나치게 누르는 것이 된다. 그래서 <b>직무 관련성이 옅은 만큼 상한을 높게</b> 잡았다.<br>정리하면 <b>「공무원일수록 좁고, 민간에 가까울수록 넓다」</b>. 이 방향만 잡으면 40과 100이 어디에 붙는지 헷갈리지 않는다.",
+  src:"청탁금지법 §2·§8·§22(확인) · 시행령 별표2 금액(미대조)", chk:"일부"},
+
+ {id:"2026-실무-19",y:2026,s:"실무종합",n:19,topic:"경찰윤리강령 — 제정 순서",
+  ask:"경찰윤리강령에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["한국경찰사에서 경찰윤리강령은 경찰윤리헌장, 경찰서비스헌장, 새경찰신조, 경찰헌장 순으로 제정되었다.",
+        "경찰윤리강령의 문제점 중 최소주의는 윤리강령의 내용을 행위의 울타리로 삼고 더 이상 자기희생을 하지 않으려는 경향을 의미한다.",
+        "경찰헌장에서는 「우리는 화합과 단결 속에 항상 규율을 지키며 검소하게 생활하는 깨끗한 경찰이다」라는 목표를 제시하였다.",
+        "「공무원 행동강령」에 경찰청의 특수성을 반영하여 「경찰청 공무원 행동강령」이 경찰청 훈령으로 규정되어 있다."],
+  ans:"①",
+  jd:["① X — 실제 순서는 <b>경찰윤리헌장(1966) → 새경찰신조(1980) → 경찰헌장(1991) → 경찰서비스헌장(1998)</b>이다. 서비스헌장과 새경찰신조의 자리를 맞바꿨다.",
+      "② O — 최소주의(minimalism)의 정의.",
+      "③ O — 경찰헌장 「깨끗한 경찰」 항목.",
+      "④ O — 경찰청 공무원 행동강령은 경찰청 훈령."],
+  trap:"T7 순서 섞기",
+  ai:"순서 문제는 <b>가운데 둘</b>을 바꾸는 것이 정석이다. 맨 앞(윤리헌장)과 맨 뒤(서비스헌장)는 기억이 또렷하지만 가운데는 흐릿하기 때문이다. 여기서도 2번째와 4번째를 맞바꿨다.<br>순서를 외울 때는 <b>연도</b>보다 <b>시대 정신</b>을 붙이면 오래간다.",
+  read:"나열 순서를 묻는 지문은 <b>내가 먼저 순서를 말한 뒤</b> 지문을 본다. 지문을 먼저 읽으면 그 순서가 머리에 각인돼 판단이 흐려진다. 이것은 2번(개념 이름)에서 쓴 방법과 같다 — <b>지문에 답을 맡기지 않는다.</b>",
+  memo:"시대 정신을 붙여서 외운다.<br>· <b>1966 경찰윤리헌장</b> — 「우리는 조국 광복과…」 가장 오래된 것<br>· <b>1980 새경찰신조</b> — 「우리는 새 시대의 새 경찰이다」 (5공 초 쇄신)<br>· <b>1991 경찰헌장</b> — 경찰법 제정과 같은 해. 「친절한·의로운·공정한·근면한·깨끗한」 <b>다섯 경찰</b><br>· <b>1998 경찰서비스헌장</b> — 국민을 「고객」으로 본 시대<br>앞글자로 <b>「윤 · 신 · 헌 · 서」</b>.<br>경찰헌장 다섯 낱말도 함께: <b>친절 · 의로움 · 공정 · 근면 · 깨끗함</b>.",
+  law:"윤리강령의 흐름은 <b>「내부 규율 → 대국민 약속」</b>으로 이동해 왔다. 윤리헌장과 새경찰신조는 경찰관 자신에게 하는 다짐이고, 경찰헌장부터 국민에게 내거는 기준이 되며, 서비스헌장은 아예 <b>「불이행 시 시정·보상」</b>까지 약속한다.<br>이 흐름을 알면 순서가 논리가 된다. <b>자기 다짐이 먼저고 대외 약속이 나중</b>이다. 1998년이라는 연도도 자연스럽다 — 외환위기 직후 공공부문에 신공공관리(NPM)가 들어오면서 국민을 「고객」으로 부르던 시기다. 15번 행정학의 신공공관리론과 같은 시대 배경을 공유한다.<br>②의 최소주의는 이 흐름의 <b>부작용</b>이다. 기준을 글로 적는 순간 「여기까지만 하면 된다」는 울타리가 생긴다. 강령을 만들수록 오히려 헌신이 줄어드는 역설이다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-20",y:2026,s:"실무종합",n:20,topic:"이해충돌방지법 — 포상금은 재량",
+  ask:"「공직자의 이해충돌 방지법」에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["국민권익위원회는 제18조 제1항에 따른 신고로 인하여 공공기관에 재산상 이익을 가져오거나 손실을 방지한 경우 또는 공익을 증진시킨 경우에는 그 신고자에게 포상금을 지급하여야 한다.",
+        "고위공직자는 그 직위에 임용되거나 임기를 개시하기 전 3년 이내에 민간 부문에서 업무활동을 한 경우, 그 활동 내역을 그 직위에 임용되거나 임기를 개시한 날부터 30일 이내에 소속기관장에게 제출하여야 한다.",
+        "제9조의 직무관련자와의 거래신고 대상에는 공직자 자신 및 배우자가 포함된다.",
+        "공직자는 직무관련자인 소속 기관의 퇴직자(공직자가 아니게 된 날부터 2년이 지나지 아니한 사람만 해당한다)와 사적 접촉(골프·여행·사행성 오락을 같이 하는 행위를 말한다)을 하는 경우 소속기관장에게 신고하여야 한다. 다만 사회상규에 따라 허용되는 경우에는 그러하지 아니하다."],
+  ans:"①",
+  jd:["① X — 포상금은 「지급<b>할 수 있다</b>」이다(§20⑤). 재량이지 기속이 아니다.",
+      "② O — §8① 임용 전 3년 이내 민간 활동 내역, 30일 이내 제출.",
+      "③ O — §9① 자신 및 배우자 포함.",
+      "④ O — §15① 퇴직자(2년 이내) 사적 접촉 신고, 사회상규 예외."],
+  trap:"T4 재량 → 기속",
+  ai:"「할 수 있다」를 「하여야 한다」로 바꾸는 것은 이 시험에서 네 번 나온 손이다(7·10·20·28번). 포상금·보상금 조문은 <b>거의 언제나 재량</b>이라는 감각을 하나 갖고 있으면 바로 걸린다.<br>구별의 실익도 크다. 기속이면 지급하지 않았을 때 <b>거부처분</b>이 되어 다툴 수 있지만, 재량이면 원칙적으로 지급을 강제할 수 없다. 한 낱말이 권리의 유무를 가른다.",
+  read:"조문에서 <b>「할 수 있다 / 하여야 한다」</b>는 언제나 밑줄 자리다. 읽을 때 이 자리에서 잠깐 멈추고 <b>「이 행위를 강제해도 되는가」</b>를 묻는다.<br>포상금은 예산이 들고, 기여도 판단이 필요하며, 신고 내용의 가치가 사후에야 드러난다. 이런 일은 <b>기속으로 만들 수가 없다</b>. 반대로 신고 의무, 제출 의무, 신고 접수 처리는 <b>기속</b>이다. 「돈이 나가고 평가가 필요하면 재량, 의무를 지우면 기속」이 대체로 맞는다.",
+  memo:"이해충돌방지법 <b>10개 행위기준</b>을 신고형과 금지형으로 나눈다.<br><b>신고·제출 5</b> — ①사적이해관계자 신고·회피(<b>14일</b>) ②공공기관 직무 관련 부동산 보유·매수 신고(<b>14일</b>) ③고위공직자 민간활동 내역 제출(<b>3년 이내 활동, 30일 내</b>) ④직무관련자와의 거래 신고(자신·배우자·직계존비속) ⑤퇴직자 사적 접촉 신고(<b>2년</b>)<br><b>제한·금지 5</b> — ⑥직무관련 외부활동 제한 ⑦가족 채용 제한 ⑧수의계약 체결 제한 ⑨공공기관 물품 사적 사용·수익 금지 ⑩직무상 비밀·미공개정보 이용 금지<br>숫자 고리: <b>「14일 · 30일 · 2년 · 3년」</b>. 포상금은 <b>재량</b>.",
+  law:"청탁금지법과 이해충돌방지법은 형제 법이지만 겨누는 곳이 다르다. 청탁금지법은 <b>밖에서 들어오는 것</b>(청탁·금품)을 막고, 이해충돌방지법은 <b>안에 이미 있는 것</b>(사적 이해관계)을 드러내게 한다.<br>그래서 이해충돌방지법의 주된 수단은 처벌이 아니라 <b>신고·회피</b>다. 사적 이해관계 자체는 죄가 아니다. 문제는 그것을 <b>숨긴 채</b> 직무를 수행하는 것이다. 「드러내면 괜찮고 숨기면 문제」라는 설계라서, 조문 대부분이 「신고하여야 한다」로 끝난다.<br>포상금이 재량인 것도 같은 결이다. 이 법의 목적은 <b>포상이 아니라 신고 문화</b>다. 지급을 기속으로 만들면 포상금을 노린 신고가 늘고, 제도의 무게중심이 「드러내기」에서 「돈」으로 옮겨간다.",
+  src:"이해충돌방지법 §8·§9·§15·§20", chk:"확인"},
+ {id:"2026-실무-21",y:2026,s:"실무종합",n:21,topic:"사회학적 범죄학 — 코헨과 밀러",
+  ask:"사회학적 범죄학에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["머튼(Merton)의 긴장이론은 하위계층의 목표달성 좌절이라는 구조적 문제가 사회적 긴장을 야기하고 범죄로 이어진다고 본다.",
+        "레클리스(Reckless)의 견제이론은 좋은 자아관념이 범죄환경에도 불구하고 비행에 가담치 않게 하는 요소로 작용한다고 본다.",
+        "허쉬(Hirschi)의 사회유대이론은 애착·참여·전념·신념이라는 사회적 유대가 약화되면 범죄로 발현될 수 있다고 본다.",
+        "코헨(Cohen)의 하위문화이론은 범죄를 중류계층에 대한 반항이 아니라 하위문화의 가치와 규범이 정상적으로 반영된 것으로 본다."],
+  ans:"④",
+  jd:["① O — 문화적 목표와 제도적 수단의 괴리(아노미).",
+      "② O — 견제이론의 내적 견제(자아관념).",
+      "③ O — 애착·참여·전념·신념 4요소.",
+      "④ X — 코헨은 하위계층 소년이 중류계층 잣대로 평가받아 지위 좌절을 겪고 그에 <b>반항</b>해 비행하위문화를 만든다고 본다(반동형성). 「반항이 아니라 하위문화가 정상적으로 반영된 것」은 <b>밀러(Miller)</b>의 하층계급문화이론이다."],
+  trap:"T6 학자 이름표 바꾸기",
+  ai:"학설 문제의 표준 수법이다. <b>정의는 정확하게 쓰고 학자 이름만</b> 바꾼다. 지문 ④의 설명 자체는 밀러 이론으로서 완벽히 맞는 문장이라, 내용만 보면 걸러낼 수 없다. <b>내용과 이름을 한 쌍으로</b> 외워야 한다.",
+  read:"학설 지문은 <b>「학자 이름 + 이론 이름 + 핵심어」 삼각형</b>으로 읽는다. ④에는 코헨·하위문화이론·「정상적으로 반영」 세 꼭짓점이 있는데, 마지막 꼭짓점이 다른 삼각형(밀러) 것이다.<br>실전 요령: 학자 이름을 보는 순간 <b>지문을 읽기 전에</b> 그 학자의 핵심어 한 낱말을 먼저 떠올린다. 코헨 → 「반항」. 그런 다음 지문에서 「반항이 아니라」를 만나면 즉시 걸린다. 지문을 먼저 읽으면 그 논리에 설득당한다.",
+  memo:"하위문화 3인방을 한 줄씩.<br>· <b>코헨</b> — 지위 좌절 → <b>반항</b>(반동형성). 비공리적·악의적·부정적 비행<br>· <b>밀러</b> — 반항이 아니라 하층계급의 <b>고유 관심focal concerns</b>(말썽·강인·교활·흥분·운명·자율)이 그대로 나타난 것<br>· <b>클로워드·올린</b> — <b>차별적 기회</b>. 합법 기회도 불법 기회도 다르다(범죄·갈등·도피 하위문화)<br>사회유대 4요소는 <b>애·참·전·신</b>. 견제이론은 <b>내적 견제(자아관념) + 외적 견제</b>.",
+  law:"이 세 이론의 차이는 <b>「하위계층 문화를 어떻게 보는가」</b>에서 갈린다. 코헨은 주류 가치를 <b>의식하고 뒤집은</b> 것으로 보고, 밀러는 주류와 <b>무관하게 원래 있던</b> 것으로 본다. 클로워드·올린은 그 사이에서 <b>기회 구조</b>를 본다.<br>실무에 옮기면 대응이 달라진다. 코헨이 맞다면 <b>지위 좌절을 줄이는 것</b>(학업·진로)이 대책이고, 밀러가 맞다면 <b>문화 자체에 개입</b>해야 하며, 클로워드·올린이 맞다면 <b>합법적 기회를 늘리는 것</b>이 답이다. 이론을 외우는 이유는 이름 때문이 아니라 <b>처방이 다르기 때문</b>이다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-22",y:2026,s:"실무종합",n:22,topic:"범죄통제이론 — 합리적 선택이론의 인간관",
+  ask:"범죄통제이론에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["합리적 선택이론은 결정론적 인간관 입장에서 체포의 위험성과 처벌의 확실성을 높이는 것이 효과적인 범죄예방책이라 주장한다.",
+        "일상활동이론은 범죄발생 3요소로 잠재적 범죄자·적절한 범행대상·보호자(감시자) 부재를 들고 있다.",
+        "집합효율성이론은 지역사회 구성원들이 범죄문제 해결을 위해 적극적으로 참여하는 것이 범죄예방의 열쇠라고 주장한다.",
+        "방어공간이론은 주민들이 살고 있는 지역이나 장소를 자신들의 영역이라 생각하고 감시를 게을리하지 않으면 어떤 지역이나 장소든 범죄로부터 안전할 수 있다고 주장한다."],
+  ans:"①",
+  jd:["① X — 합리적 선택이론은 <b>비결정론(자유의지)</b>을 전제한다. 범죄자가 이익과 손실을 <b>스스로 계산</b>한다고 보기 때문에 「체포 위험·처벌 확실성을 높이면 억제된다」는 결론이 나온다.",
+      "② O — 코헨·펠슨의 일상활동이론 3요소.",
+      "③ O — 샘슨의 집합효율성.",
+      "④ O — 뉴먼의 방어공간."],
+  trap:"T6 계보 바꾸기",
+  ai:"지문 ①은 <b>앞뒤가 서로 모순</b>이다. 「결정론적 인간관」이라면 범죄자는 환경에 떠밀려 범죄하는 존재이므로 처벌을 높여도 계산을 바꿀 수 없다. 그런데 뒤에서는 「처벌의 확실성을 높이면 예방된다」고 한다. 이 결론은 오직 <b>자유의지</b>를 전제해야 나온다.<br>출제자는 앞의 한 낱말만 바꿨는데, 그 결과 문장이 스스로 무너졌다. <b>전제와 결론이 어긋나면 그 지문이 답</b>이다.",
+  read:"이 문항의 독해 요령은 <b>「전제 → 결론」 연결 검사</b>다. 사회과학 지문은 대개 「A 관점에서 B라고 주장한다」 꼴인데, A가 B를 낳을 수 있는지만 물으면 된다.<br>이 시험에서 같은 방식으로 풀리는 지문이 여럿이다 — 3번(보좌하여 → 타파?), 14번(단순업무 → 통솔범위 좁다?), 13번 ㉢(보완 요구 → 자기 기간이 준다?). <b>내용을 몰라도 논리로 잡히는 지문</b>이 매년 서너 개 있다.",
+  memo:"계보로 외운다.<br><b>고전학파(자유의지·비결정론)</b> — 베카리아·벤담 → 억제이론 · 합리적 선택 · 일상활동 · 상황적 범죄예방 · CPTED<br><b>실증학파(결정론)</b> — 롬브로소 → 생물학·심리학·사회학적 원인론(긴장·학습·통제)<br>한 줄: <b>「선택하면 고전, 떠밀리면 실증」</b>.<br>환경 3인방도 함께 — <b>뉴먼</b>(방어공간) · <b>제프리</b>(CPTED) · <b>샘슨</b>(집합효율성) · <b>윌슨·켈링</b>(깨진 유리창).",
+  law:"고전학파가 되살아난 이유가 곧 실무의 이유다. 실증학파는 「왜 범죄를 저지르는가」를 파고들었지만, 원인(빈곤·가정·성격)은 경찰이 손댈 수 없는 것들이었다. 반면 고전학파 계열은 <b>「범죄를 저지르기 어렵게 만들자」</b>로 방향을 틀었고, 이것은 경찰이 지금 당장 할 수 있는 일이다.<br>그래서 일상활동이론의 3요소가 실무의 뼈대가 된다 — 범죄자를 없앨 수는 없으니 <b>대상을 지키고(잠금·표시) 감시자를 세운다(순찰·CCTV·집합효율성)</b>. 방범진단과 CPTED가 전부 이 논리 위에 서 있다.",
+  src:"교과서 정설", chk:"미확인"},
+
+ {id:"2026-실무-23",y:2026,s:"실무종합",n:23,tr:true,topic:"유실물법 — 소유권 취득 후 수취 기한",
+  ask:"「유실물법」에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["물건을 반환받을 자는 그 권리를 포기하고 제3조의 비용과 제4조의 보상금 지급의 의무를 지지 아니할 수 있다.",
+        "이 법 및 「민법」 제253조·제254조에 따라 물건의 소유권을 취득한 자가 그 취득한 날부터 1개월 이내에 물건을 경찰서 또는 자치경찰단으로부터 받아가지 아니할 때에는 그 소유권을 상실한다.",
+        "습득자는 미리 신고하여 습득물에 관한 모든 권리를 포기하고 의무를 지지 아니할 수 있다.",
+        "물건을 반환받는 자는 물건가액의 100분의 5 이상 100분의 20 이하의 범위에서 보상금을 습득자에게 지급하여야 한다. 다만 국가·지방자치단체와 그 밖에 대통령령으로 정하는 공공기관은 보상금을 청구할 수 없다."],
+  ans:"②",
+  jd:["① O — 반환받을 자의 권리 포기(§9).",
+      "② X — 취득한 날부터 <b>3개월</b> 이내에 받아가지 않으면 소유권을 상실한다(§14). 1개월이 아니다.",
+      "③ O — 습득자의 사전 권리 포기(§7).",
+      "④ O — 보상금 5~20%, 국가·지자체·공공기관은 청구 불가(§4)."],
+  trap:"T2 숫자 바꾸기",
+  ai:"유실물법은 <b>숫자가 다섯 개</b> 붙어 있어서 어느 하나를 바꾸기 쉽다. 그중 「3개월」은 상대적으로 덜 외우는 숫자라 표적이 됐다.<br>숫자가 많은 법은 <b>숫자만 따로 뽑아 한 줄로</b> 정리해 두는 것이 유일한 대비다. 조문을 통째로 외우려 들면 반드시 하나가 샌다.",
+  read:"「①②③④ 중 셋은 원문」이라는 전제로 보면, <b>숫자를 담고 있는 지문</b>이 우선 의심 대상이다. 이 문항에서 숫자가 있는 것은 ②(1개월)와 ④(5~20%)다.<br>둘 중 ④는 「5 이상 20 이하」라는 <b>범위</b>라서 기억이 또렷하고, ②는 <b>단일 기간</b>이라 흐릿하다. 출제자는 흐릿한 쪽을 고른다. <b>범위보다 단일 숫자가 위험하다</b>는 감각을 갖고 있으면 눈이 먼저 ②로 간다.",
+  memo:"유실물법 숫자 한 줄.<br>· 습득물 <b>신고·제출 7일</b> 이내(넘기면 보상금·소유권 청구권 상실)<br>· 공고 후 <b>6개월</b> 지나면 습득자가 소유권 취득(민법 §253)<br>· 소유권 취득 후 <b>3개월</b> 안에 안 찾아가면 <b>소유권 상실</b>(§14)<br>· 보상금 <b>5~20%</b>, 청구는 <b>1개월</b> 이내<br>· 국가·지자체·공공기관은 보상금 <b>청구 불가</b><br>고리: <b>「7일 · 6개월 · 3개월 · 5~20% · 1개월」</b>.",
+  law:"왜 소유권을 얻고도 3개월 안에 안 찾아가면 잃게 만들었을까. 경찰서 유실물 창고는 <b>무한하지 않다</b>. 소유권을 준 뒤에도 물건이 계속 쌓이면 보관 비용과 공간 문제가 국가에 남는다.<br>그래서 법은 「권리를 주되, 찾아가는 것도 권리자의 몫」이라고 정했다. 3개월은 <b>권리 보호와 행정 부담 사이의 타협점</b>이다. 같은 논리로 습득 신고 7일도 짧게 잡혀 있다 — 늦게 신고하면 보상금과 소유권을 모두 잃는다. 유실물법 전체가 <b>「빨리 돌려주고 빨리 끝낸다」</b>는 한 방향으로 설계돼 있다.",
+  prac:"교통사고 현장 유류품, 순찰 중 습득물이 모두 이 법으로 간다. 현장 안내 문구는 하나면 된다 — <b>「7일 안에 신고·제출해야 습득자의 권리가 남습니다」</b>. 습득자가 권리를 포기하겠다고 하면 <b>미리 신고</b>하게 해서 비용·보상 문제를 끊는다(§7).",
+  src:"유실물법 §4·§7·§9·§14(확인) · 민법 §253", chk:"일부"},
+
+ {id:"2026-실무-24",y:2026,s:"실무종합",n:24,topic:"청소년성보호법 — 미수범 처벌 규정이 없는 죄",
+  ask:"「아동·청소년의 성보호에 관한 법률」상 미수범 처벌규정이 없는 것은?",
+  opts:["아동·청소년에 대하여 폭행이나 협박으로 구강·항문 등 신체(성기는 제외한다)의 내부에 성기를 넣는 행위를 한 자",
+        "아동·청소년성착취물을 이용하여 그 아동·청소년을 협박한 자",
+        "아동·청소년의 성을 사는 행위를 알선하거나 정보통신망에서 알선정보를 제공하는 행위를 업으로 하는 자",
+        "선불금 그 밖의 채무를 이용하는 등의 방법으로 아동·청소년을 곤경에 빠뜨리거나 위계 또는 위력으로 아동·청소년으로 하여금 아동·청소년의 성을 사는 행위의 상대방이 되게 한 자"],
+  ans:"③",
+  jd:["① 미수 <b>있음</b> — 아청법 §7(유사성행위)의 미수범 처벌 규정.",
+      "② 미수 <b>있음</b> — 성착취물 이용 협박·강요죄의 미수 처벌.",
+      "③ 미수 <b>없음</b> — §15 알선영업행위등에는 미수범 처벌 규정이 없다. <b>정답</b>.",
+      "④ 미수 <b>있음</b> — §14(강요행위등) ④ 미수범 처벌."],
+  trap:"열거 밖 찾기",
+  ai:"「미수범 규정이 <b>없는</b> 것」을 묻는 문항은 조문을 다 외우지 않으면 못 푼다고 생각하기 쉽지만, <b>죄의 성질로 추론</b>할 수 있다. 출제자도 그 추론이 되는지를 본다.",
+  read:"네 지문을 <b>「이 행위가 미완에 그칠 수 있는가」</b>로 하나씩 물어 본다.<br>①강제 삽입 — 시도했다 못 이룰 수 있다 → 미수 가능<br>②협박 — 협박했는데 겁먹지 않을 수 있다 → 미수 가능<br>④강요 — 위계·위력을 썼는데 상대방이 되지 않을 수 있다 → 미수 가능<br>③<b>업으로 하는 알선</b> — 「업으로」라는 말 자체가 <b>반복·계속</b>을 뜻한다. 영업을 하고 있으면 이미 기수이고, 영업을 하지 않았으면 죄 자체가 없다. <b>미수를 상정할 자리가 없다</b>.<br>이 감각은 형법 전반에서 통한다. 「업으로」·「소지」·「보관」처럼 <b>상태를 처벌하는 죄</b>는 미수 규정이 잘 붙지 않는다.",
+  memo:"아청법 미수 처벌 조문을 <b>있는 쪽</b>으로 외운다.<br>· §7 강간·유사성행위·강제추행 → <b>미수 有</b><br>· §8·§8의2 장애 아동·13세 미만 대상 → <b>미수 有</b><br>· §11① 성착취물 제작·수입·수출 → <b>미수 有</b><br>· §12 매매행위 → <b>미수 有</b><br>· §13 성 사는 행위 / §14 강요행위 → <b>미수 有</b><br>· <b>§15 알선영업행위 → 미수 無</b><br>· §15의2 성착취 목적 대화 → 미수 규정 없음<br>한 줄: <b>「사람에게 직접 하는 죄는 미수가 있고, 영업·대화는 없다」</b>.",
+  law:"미수범 처벌은 <b>예외</b>다. 형법 §29는 「미수범을 처벌할 죄는 각칙에 정한다」고 하여 개별 규정이 있어야만 처벌한다. 그러니 「미수 규정이 없다」는 것은 입법자가 <b>거기까지 앞당겨 처벌할 필요가 없다고 판단했다</b>는 뜻이다.<br>알선 영업이 그렇다. 영업의 준비 단계(사무실 임차, 광고 문구 작성)까지 처벌 범위를 넓히면 <b>어디까지가 준비이고 어디부터가 착수인지</b> 가리기 어렵고, 죄형법정주의의 명확성이 흔들린다. 반면 §15는 <b>알선·정보 제공·장소 제공·자금 제공</b>을 각각 독립된 기수 행위로 촘촘히 늘어놓아 처벌 공백을 메웠다. <b>미수를 넓히는 대신 기수 행위를 늘리는</b> 입법 기법이다.",
+  src:"아청법 §7·§11·§14·§15", chk:"일부"},
+
+ {id:"2026-실무-25",y:2026,s:"실무종합",n:25,topic:"고소·고발 — 관할을 불문하고 접수",
+  ask:"고소·고발에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["「(경찰청) 범죄수사규칙」상 경찰관은 고소·고발을 관할 여부에 따라 접수하여야 한다.",
+        "「(경찰청) 범죄수사규칙」상 고소·고발을 수리한 경찰관은 지체 없이 그 내용이 「경찰수사규칙」 제108조 제1항 제4호 「각하」에 해당하는지 검토한다.",
+        "「경찰수사규칙」상 사법경찰관리는 구술로 제출된 고소·고발을 수리한 경우에는 진술조서를 작성해야 한다.",
+        "「경찰수사규칙」상 사법경찰관리는 고소·고발을 수리한 날부터 3개월 이내에 수사를 마쳐야 한다."],
+  ans:"①",
+  jd:["① X — 고소·고발은 <b>관할 여부를 불문하고</b> 접수하여야 한다. 「관할 여부에 따라」가 아니다.",
+      "② O — 수리 후 각하 사유 해당 여부 검토.",
+      "③ O — 경찰수사규칙 §21 구술 고소·고발 시 진술조서.",
+      "④ O — 경찰수사규칙 §24① 수리일부터 3개월."],
+  trap:"T8 원칙 뒤집기",
+  ai:"「불문하고」를 「따라」로 바꿨다. 두 낱말은 형태가 전혀 다른데도 잘 안 보이는 이유는, <b>문장 전체가 사무적이고 짧아서</b> 눈이 빨리 지나가기 때문이다. 짧은 지문이 오히려 위험할 때가 있다.",
+  read:"짧은 지문일수록 <b>낱말 하나하나</b>를 본다. 긴 지문은 「어디가 바뀌었나」를 찾는 게임이지만, 짧은 지문은 <b>모든 낱말이 후보</b>다.<br>①에서 후보는 셋뿐이다 — 「경찰관은」(주체) / 「관할 여부에 따라」(조건) / 「접수하여야 한다」(효과). 주체와 효과는 어색하지 않으니 남는 것은 조건뿐이다. <b>후보를 셋으로 줄이면 답이 보인다.</b>",
+  memo:"고소·고발 접수 처리 흐름을 순서로.<br>① <b>관할 불문 접수</b>(돌려보내지 않는다)<br>② 수리 후 <b>각하 사유</b> 검토(경찰수사규칙 §108① 4호)<br>③ 구술이면 <b>진술조서</b> 작성<br>④ 수리일부터 <b>3개월</b> 이내 수사 완료<br>· 고소 취소는 <b>1심 판결 선고 전</b>까지, 취소하면 <b>다시 고소 못 함</b><br>· 친고죄 고소기간 <b>안 날부터 6개월</b><br>고리: <b>「불문 · 3개월 · 6개월」</b>.",
+  law:"「관할 불문 접수」는 <b>민원인 보호 원칙</b>이다. 고소하러 온 사람에게 「여기 관할 아니니 다른 서로 가세요」라고 하면, 그 사람은 두 번 걸음하고 그사이 증거는 사라진다. 특히 성폭력·가정폭력처럼 <b>용기를 내서 한 번 온</b> 사건은 돌려보내는 순간 다시 오지 않는 경우가 많다.<br>그래서 규칙은 접수를 먼저 하게 하고, <b>관할 조정은 내부에서</b> 처리하게 했다. 「국민이 기관을 찾아다니지 않게 한다」는 것이 행정의 기본 방향이고, 25번의 이 조문과 10번의 재심사 제도, 16번의 행정절차법이 전부 같은 사상 위에 있다.",
+  src:"경찰수사규칙 §21·§24(확인) · 범죄수사규칙(미대조)", chk:"일부"},
+
+ {id:"2026-실무-26",y:2026,s:"실무종합",n:26,topic:"긴급통신제한조치 — 36시간",
+  ask:"「통신비밀보호법」상 긴급통신제한조치에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["검사·사법경찰관 또는 정보수사기관의 장은 국가안보를 위협하는 음모행위, 직접적인 사망이나 심각한 상해의 위험을 야기할 수 있는 범죄 또는 조직범죄등 중대한 범죄의 계획이나 실행 등 긴박한 상황에 있고 요건을 구비한 자에 대하여 절차를 거칠 수 없는 긴급한 사유가 있는 때에는 법원의 허가없이 통신제한조치를 할 수 있다.",
+        "사법경찰관이 긴급통신제한조치를 할 경우에는 미리 검사의 지휘를 받아야 한다. 다만 특히 급속을 요하여 미리 지휘를 받을 수 없는 사유가 있는 경우에는 집행착수 후 지체없이 검사의 승인을 얻어야 한다.",
+        "검사·사법경찰관 또는 정보수사기관의 장이 긴급통신제한조치를 하고자 하는 경우에는 반드시 긴급검열서 또는 긴급감청서에 의하여야 하며 소속기관에 긴급통신제한조치대장을 비치하여야 한다.",
+        "검사·사법경찰관 또는 정보수사기관의 장은 긴급통신제한조치의 집행에 착수한 때부터 48시간 이내에 법원의 허가를 받지 못한 경우에는 해당 조치를 즉시 중지하고 해당 조치로 취득한 자료를 폐기하여야 한다."],
+  ans:"④",
+  jd:["① O — §8① 긴급통신제한조치의 요건.",
+      "② O — §8③ 사경은 검사 지휘, 급속 시 사후 승인.",
+      "③ O — §8④ 긴급검열서·긴급감청서, 대장 비치.",
+      "④ X — <b>36시간</b>이다(§8⑤). 48시간이 아니다."],
+  trap:"T2 다른 법의 숫자를 빌려오기",
+  ai:"48시간은 <b>형사소송법의 긴급체포</b>(§200의4 — 48시간 이내 구속영장 청구) 숫자다. 출제자는 수험생 머릿속에 가장 굳게 박힌 숫자를 가져다 붙였다.<br>이 수법은 매우 효과적이다. 48시간이 「긴급」과 함께 나오면 저항 없이 읽히기 때문이다. <b>같은 낱말(긴급)이 붙은 다른 법의 숫자는 반드시 비교해서</b> 외워야 한다.",
+  read:"숫자 지문을 만나면 <b>「이 숫자가 다른 어디에서 본 숫자인가」</b>를 되묻는다. 익숙한 숫자일수록 위험하다.<br>이 시험에서 그런 자리가 여럿이다 — 26번(36 vs 48), 13번(60·20일), 23번(3개월 vs 1개월), 10번(60일·5년). 전부 <b>인접 제도의 숫자</b>와 헷갈리도록 배치돼 있다.",
+  memo:"「긴급」이 붙은 시한을 한자리에 모아 놓는다.<br>· <b>통비법 긴급통신제한조치 — 36시간</b>(허가 못 받으면 중지·폐기)<br>· 형소법 <b>긴급체포 — 48시간</b> 이내 구속영장 청구<br>· 형소법 <b>긴급체포 시 압수·수색 — 24시간</b> 이내(§217①), 계속 압수는 <b>48시간</b> 이내 영장 청구<br>· 경직법 <b>보호조치 — 24시간</b> 초과 금지, 임시영치 <b>10일</b><br>고리: <b>「통비 36 · 체포 48 · 보호 24」</b>. 셋을 나란히 적어 두면 다시는 안 섞인다.",
+  law:"왜 통비법만 <b>36시간</b>일까. 감청은 <b>대상자가 모르는 사이</b>에 이뤄지는 처분이다. 체포된 사람은 자기가 붙잡힌 것을 알고 변호인을 부르고 적부심을 청구할 수 있지만, 감청당하는 사람은 아무것도 모른다. <b>스스로 다툴 수 없는 처분</b>이므로 법원의 통제가 그만큼 빨리 들어와야 한다.<br>그래서 체포보다 짧은 36시간을 두고, 그 안에 허가를 못 받으면 <b>즉시 중지 + 취득 자료 폐기</b>까지 명령한다. 「폐기」까지 요구하는 것은 형사절차에서 드문 강도다. 감청이 사생활의 비밀을 얼마나 깊이 건드리는지를 법이 스스로 말하고 있는 셈이다.",
+  src:"통신비밀보호법 §8", chk:"확인"},
+
+ {id:"2026-실무-27",y:2026,s:"실무종합",n:27,topic:"장물수배서 — 종류와 색깔",
+  ask:"「(경찰청) 범죄수사규칙」상 장물수배서에 관한 설명으로 가장 적절한 것은?",
+  opts:["특별 중요 장물수배서는 수사본부를 설치하고 수사하고 있는 사건에 관하여 발하는 경우의 장물수배서를 말하며 청색으로 한다.",
+        "특별 중요 장물수배서는 수사본부를 설치하고 수사하고 있는 사건 이외의 중요한 사건에 관하여 발하는 경우의 장물수배서를 말하며 홍색으로 한다.",
+        "보통 장물수배서는 그 밖의 사건에 관하여 발하는 경우의 장물수배서를 말하며 백색으로 한다.",
+        "중요 장물수배서는 수사본부를 설치하고 수사하고 있는 사건 이외의 중요한 사건에 관하여 발하는 경우의 장물수배서를 말하며 백색으로 한다."],
+  ans:"③",
+  jd:["① X — 특별 중요는 수사본부 사건이 맞지만 색이 <b>홍색</b>이다.",
+      "② X — 색은 홍색이 맞지만 대상이 틀렸다(특별 중요는 <b>수사본부 사건</b>).",
+      "③ O — 보통 장물수배서 = 그 밖의 사건 = <b>백색</b>.",
+      "④ X — 중요 장물수배서의 대상은 맞지만 색이 <b>청색</b>이다."],
+  trap:"T6 짝 바꾸기 3연타",
+  ai:"「가장 적절한 것」 유형이라 셋을 비틀어야 했는데, 출제자는 <b>2×3 표의 칸을 서로 옮기는</b> 방식으로 세 개를 만들었다. ①은 색만, ②는 대상만, ④는 색만 틀렸다.<br>이런 문항은 <b>표를 먼저 그리고 지문을 채점</b>하는 것이 유일한 방법이다. 지문끼리 비교하면 서로 섞여서 더 헷갈린다.",
+  read:"머릿속이 아니라 <b>손으로 표를 그린다</b>.<br><table><tr><td>구분</td><td>대상</td><td>색</td></tr><tr><td>특별 중요</td><td>수사본부 사건</td><td>홍색</td></tr><tr><td>중요</td><td>그 외 중요 사건</td><td>청색</td></tr><tr><td>보통</td><td>그 밖의 사건</td><td>백색</td></tr></table>표를 그려 두면 네 지문을 각각 <b>두 칸</b>만 대조하면 끝난다. 개수·조합·짝 문제에서 표는 시간을 아끼는 도구가 아니라 <b>정확도를 지키는 도구</b>다.",
+  memo:"<b>「홍·청·백」</b> 세 글자와 <b>「본부 · 중요 · 그 밖」</b> 세 낱말을 순서대로 붙인다.<br>· 특별 중요 = <b>수사본부</b> = <b>홍</b><br>· 중요 = <b>그 외 중요</b> = <b>청</b><br>· 보통 = <b>그 밖</b> = <b>백</b><br>중요도가 높을수록 색이 진하다고 기억하면 순서가 저절로 선다.",
+  law:"장물수배서는 <b>전당포·귀금속상 등 장물 취급 가능 업소에 돌리는 통보</b>다. 색을 나눈 이유는 실무적이다 — 업소는 하루에도 여러 장을 받는데 전부 같은 종이면 <b>어느 것부터 봐야 하는지</b> 알 수 없다. 색이 곧 우선순위 신호다.<br>같은 사상이 112 신고 대응코드(Code 0~4)와 수배서 색 구분에도 흐른다. <b>급한 것을 눈에 띄게 만드는 것</b>은 행정이 정보 과부하를 다루는 오래된 방법이다.<br>이 문항은 훈령 원문을 확보하지 못해 <b>[미확인]</b>으로 둔다.",
+  src:"범죄수사규칙(훈령 원문 미대조)", chk:"미확인"},
+
+ {id:"2026-실무-28",y:2026,s:"실무종합",n:28,topic:"피의자 유치·호송 규칙 — 신체검사는 재량",
+  ask:"「(경찰청) 피의자 유치 및 호송 규칙」에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["경찰서장은 피의자의 유치 및 유치장의 관리에 전반적인 지휘·감독을 하여야 하며 그 책임을 져야 한다.",
+        "형사범과 구류 처분을 받은 자, 19세 이상의 사람과 19세 미만의 사람, 신체장애인 및 사건관련의 공범자 등은 유치실이 허용하는 범위 내에서 분리하여 유치하여야 하며, 신체장애인에 대하여는 신체장애를 고려한 처우를 하여야 한다.",
+        "유치인보호관은 피의자를 유치하는 과정에서 유치인의 생명·신체에 대한 위해를 방지하고 유치장내의 안전과 질서를 유지하기 위하여 유치인의 신체·의류·휴대품 및 유치실을 검사해야 한다.",
+        "동시에 3명 이상의 피의자를 입감시킬 때에는 경위 이상 경찰관이 입회하여 순차적으로 입감시켜야 한다."],
+  ans:"③",
+  jd:["① O — 서장의 지휘·감독 책임.",
+      "② O — 분리 유치 원칙과 장애인 처우.",
+      "③ X — 「<b>필요하다고 인정될 때</b> … 검사<b>할 수 있다</b>」이다. 무조건 하는 기속의무가 아니다.",
+      "④ O — 3명 이상 동시 입감 시 경위 이상 입회, 순차 입감."],
+  trap:"T4 재량 → 기속",
+  ai:"20번(포상금)과 같은 손이다. 「할 수 있다」를 「해야 한다」로 바꿨다.<br>여기서는 결과가 특히 크다. 신체검사는 <b>신체의 자유와 인격권</b>을 건드리는 처분이라 요건 없이 전원에게 하면 그 자체로 위법이 된다. 한 낱말이 적법과 위법을 가른다.",
+  read:"「~하기 위하여 ~해야 한다」는 <b>목적절 + 의무</b> 구조다. 목적절이 그럴듯할수록 뒤의 의무가 자연스럽게 읽힌다. ③의 목적절(생명·신체 위해 방지, 안전·질서 유지)은 누구도 반박할 수 없는 좋은 말이라, 뒤의 「검사해야 한다」가 저항 없이 통과한다.<br>대응법: <b>목적절을 잠시 가리고 서술어만 본다.</b> 「유치인의 신체·의류·휴대품을 검사해야 한다」 — 이렇게 놓고 보면 「전원에게 예외 없이?」라는 의문이 바로 생긴다. <b>좋은 명분 뒤에 붙은 의무는 의심한다.</b>",
+  memo:"유치·호송 규칙 숫자·요건.<br>· 서장 — 전반적 <b>지휘·감독 책임</b><br>· <b>분리 유치</b> — 형사범/구류자, 19세 이상/미만, 신체장애인, 공범자<br>· 신체검사 — <b>필요한 경우</b>에 <b>할 수 있다</b>(외표·간이·정밀 3단계)<br>· <b>3명 이상</b> 동시 입감 → <b>경위 이상</b> 입회, 순차 입감<br>· 호송 — <b>2명 이상</b> 호송관, 여성 피호송자에는 여성 경찰관<br>고리: <b>「19세 · 3명 · 경위 · 2명」</b>.",
+  law:"유치장은 <b>미결 상태의 사람</b>이 머무는 곳이다. 아직 유죄가 아니므로 무죄추정을 받는다. 그래서 규칙은 두 가지를 동시에 요구한다 — <b>안전 확보</b>(자해·자살·흉기 반입 방지)와 <b>인권 보장</b>(불필요한 신체 노출 금지).<br>신체검사를 재량으로 둔 것이 그 균형점이다. 정밀검사(탈의)는 <b>흉기·자해 도구 은닉이 의심되는 경우</b>에만 하고, 그마저 차폐된 장소에서 동성 경찰관이 한다. 「필요하면 한다」는 문언은 느슨해 보이지만, 실은 <b>필요 없으면 하지 말라</b>는 금지의 표현이다.<br>이 문항도 훈령 원문 미확보로 <b>[미확인]</b>이다.",
+  src:"피의자 유치 및 호송 규칙(훈령 원문 미대조)", chk:"미확인"},
+
+ {id:"2026-실무-29",y:2026,s:"실무종합",n:29,topic:"집회등 채증활동규칙 — 자료 관리 점검",
+  ask:"「(경찰청) 집회등 채증활동규칙」에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["시·도경찰청 경비과장은 감사·정보통신 부서와 합동으로 반기 1회 채증자료 관리의 적절성 여부를 점검하여야 한다.",
+        "20분 이상 채증을 계속하는 경우에는 20분이 경과할 때마다 채증 중임을 고지하거나 알려야 한다.",
+        "채증은 범죄혐의에 대한 증거자료를 확보할 필요성이 있는 경우에 한하며, 상당한 방법에 따라 필요한 최소한도에 그쳐야 한다.",
+        "채증요원은 사진 촬영담당·동영상 촬영담당·신변보호원 등 3명을 1개조로 편성하는 것을 원칙으로 하되, 현장 상황 등을 고려하여 증감 편성할 수 있다."],
+  ans:"①",
+  jd:["① X — 정답표 기준. 점검 <b>주체·합동 부서·주기</b> 가운데 어느 요소가 바뀌었는지는 훈령 원문을 대조하지 못해 단정하지 않는다.",
+      "② O — 20분마다 채증 중임을 고지.",
+      "③ O — 필요성·상당성·최소한도.",
+      "④ O — 3명 1개조 원칙, 증감 편성 가능."],
+  trap:"미상(원문 대조 전)",
+  ai:"정답표로 ①이 틀렸다는 것만 확인했고, <b>어디가 어떻게 바뀌었는지는 확인하지 못했다</b>. 훈령은 국가법령정보센터 한글주소로 열리지 않아 별도 경로가 필요하다.<br>여기서 추측으로 「아마 분기 1회일 것이다」라고 적으면 그 순간 이 앱은 못 믿을 자료가 된다. <b>모르는 것을 모른다고 적는 것</b>이 이 자료의 규칙이다. 원문을 확보하면 바로 채운다.",
+  read:"원문을 모르더라도 <b>나머지 셋이 왜 맞는지</b>는 읽어 둘 값이 있다.<br>②는 「20분마다 고지」 — 채증이 길어질수록 대상자가 촬영 사실을 잊게 되므로 반복 고지한다.<br>③은 <b>필요성·상당성·최소한도</b>라는 경찰비례원칙 3요소를 그대로 옮긴 문장이다. 이 세 낱말이 나오면 거의 언제나 맞는 지문이다.<br>④는 3명 1개조 — 촬영자가 촬영에 몰두하면 자신이 위험해지므로 <b>신변보호원</b>을 붙인다.<br>세 지문 모두 <b>이유가 분명해서</b> 맞는 문장으로 읽힌다. 소거법으로 ①에 도달할 수 있다.",
+  memo:"채증 3원칙 — <b>필요성 · 상당성 · 최소한도</b>(경찰비례원칙 그대로).<br>· 고지 — <b>20분</b>마다 반복<br>· 편성 — <b>3명 1개조</b>(사진·동영상·신변보호), 증감 가능<br>· 자료 관리 점검 — 주체·부서·주기 <b>[원문 확인 필요]</b><br>· 채증 자료는 <b>범죄혐의 관련</b>에 한정, 무관 자료는 폐기",
+  law:"채증은 <b>집회의 자유와 정면으로 부딪히는</b> 활동이다. 카메라가 향해 있다는 것만으로 참가를 망설이게 되는 <b>위축효과</b>가 생기기 때문이다. 그래서 규칙은 「범죄혐의 증거 확보가 필요한 경우에 한한다」고 입구를 좁히고, 고지 의무로 <b>몰래 찍지 못하게</b> 했다.<br>12번의 바디캠 대통령령이 집회·시위 현장을 「긴급 증거수집만」으로 좁힌 것과 <b>완전히 같은 사상</b>이다. 두 조문은 다른 법령에 있지만 겨누는 지점이 하나다 — <b>기록은 감시가 되어서는 안 된다.</b> 이 축 하나로 12번과 29번을 함께 정리해 두면 오래 남는다.",
+  src:"집회등 채증활동규칙(훈령 원문 미대조)", chk:"미확인"},
+
+ {id:"2026-실무-30",y:2026,s:"실무종합",n:30,topic:"통합방위법 — 을종·병종과 방호지원계획",
+  ask:"「통합방위법」에 관한 설명으로 옳은 것은 모두 몇 개인가?",
+  bx:["㉠ 「국가중요시설」이란 공공기관·공항·항만, 주요 산업시설 등 적에 의하여 점령 또는 파괴되거나 기능이 마비될 경우 국가안보와 국민생활에 심각한 영향을 주게 되는 시설을 말한다.",
+      "㉡ 「을종사태」란 적의 침투·도발 위협이 예상되거나 소규모의 적이 침투하였을 때에 시·도경찰청장, 지역군사령관 또는 함대사령관의 지휘·통제 하에 통합방위작전을 수행하여 단기간 내에 치안이 회복될 수 있는 사태를 말한다.",
+      "㉢ 행정안전부장관 또는 국방부장관은 통합방위사태에 대비하여 국가중요시설에 대한 방호지원계획을 수립·시행하여야 한다.",
+      "㉣ 행정안전부장관 또는 국방부장관은 둘 이상의 시·도에 걸쳐 병종사태에 해당하는 상황이 발생하였을 때, 즉시 국무총리를 거쳐 대통령에게 통합방위사태의 선포를 건의하여야 한다.",
+      "㉤ 「방호」란 적의 침투·도발이나 그 위협에 대응하기 위하여 각종 국가방위요소를 통합하고 지휘체계를 일원화하여 국가를 방위하는 것을 말한다."],
+  opts:["1개","2개","3개","4개"], ans:"② 2개",
+  jd:["㉠ O — §2 13호 국가중요시설의 정의.",
+      "㉡ X — 지문의 정의는 <b>병종사태</b>다(§2 8호). <b>을종</b>은 「일부 또는 여러 지역에서 적이 침투·도발하여 <b>단기간 내에 치안이 회복되기 어려워 지역군사령관</b>의 지휘·통제 하에 수행」하는 사태다.",
+      "㉢ X — 방호지원계획의 수립·시행 주체는 <b>시·도경찰청장 또는 지역군사령관</b>이다(§21②).",
+      "㉣ O — §12② 둘 이상 시·도에 걸친 병종사태 시 행안부장관·국방부장관이 건의.",
+      "㉤ X — 지문의 정의는 <b>「통합방위」</b>다(§2 1호). 「방호」는 적의 각종 도발로부터 인원·시설·장비의 피해를 방지하고 모든 기능을 정상적으로 유지하는 것이다."],
+  trap:"T6 개념 짝 바꾸기 3연타",
+  ai:"다섯 항목 중 <b>셋</b>을 비틀었다. ㉡은 사태 등급을, ㉢은 주체를, ㉤은 정의어를 바꿨다.<br>특히 ㉡이 고약하다. 지문 안에 「시·도경찰청장, 지역군사령관 또는 함대사령관」이라는 <b>세 지휘관</b>이 나오는데, 이것이 병종의 표지다. 을종은 <b>지역군사령관 하나</b>다. 지휘관 수만 세어도 갈린다.",
+  read:"사태 등급은 <b>두 축</b>으로 읽는다 — <b>①누가 지휘하는가 ②단기간에 치안이 회복되는가</b>.<br>· <b>갑종</b> — 대규모 병력 침투·대량살상무기 → <b>통합방위본부장 또는 지역군사령관</b><br>· <b>을종</b> — 일부/여러 지역 침투 → <b>지역군사령관</b>, 단기간 회복 <b>어려움</b><br>· <b>병종</b> — 위협 예상 또는 소규모 침투 → <b>시·도경찰청장·지역군사령관·함대사령관</b>, 단기간 회복 <b>가능</b><br>지문에 지휘관이 셋 나열되면 병종, 하나면 을종. <b>세는 것만으로</b> 답이 나온다.<br>㉤ 같은 정의어 문제는 2번(오상위험)에서 쓴 방법 그대로 — <b>정의를 읽고 내가 먼저 이름을 말한 뒤</b> 지문의 이름과 맞춰 본다.",
+  memo:"통합방위 사태 3등급 표.<br>· <b>갑종</b> = 대규모 병력·대량살상무기 → 통합방위본부장·지역군사령관 → <b>대통령 선포</b><br>· <b>을종</b> = 일부·여러 지역 침투, 단기 회복 <b>곤란</b> → 지역군사령관 → <b>대통령 선포</b><br>· <b>병종</b> = 위협 예상·소규모 침투, 단기 회복 <b>가능</b> → 시·도경찰청장·지역군사령관·함대사령관 → <b>시·도지사 선포</b>(둘 이상 시·도면 대통령)<br>정의어 짝 — <b>통합방위</b>(국가방위요소 통합·지휘체계 일원화) / <b>방호</b>(피해 방지·기능 유지) / <b>국가중요시설</b>(점령·파괴 시 국가안보·국민생활에 심각한 영향).<br>주체 짝 — 방호지원계획은 <b>시·도경찰청장 또는 지역군사령관</b>.",
+  law:"등급을 셋으로 나눈 이유는 <b>누가 지휘봉을 잡느냐</b>를 미리 정해 두기 위해서다. 적이 침투한 상황에서 군과 경찰이 지휘권을 놓고 다투면 그 자체가 재앙이다.<br>기준은 <b>사태의 규모와 회복 가능성</b>이다. 소규모여서 치안 문제로 감당되면 경찰(병종), 군사작전이 필요하면 군(을종·갑종)이 잡는다. 그래서 병종에만 시·도경찰청장이 등장한다.<br>방호지원계획의 주체가 <b>현장 지휘관</b>(시·도경찰청장·지역군사령관)인 것도 같은 이치다. 시설 방호는 지형과 배치를 아는 사람이 짜야 한다. 장관은 <b>선포를 건의</b>하는 자리(㉣)이지 계획을 짜는 자리가 아니다. <b>「계획은 현장, 선포는 중앙」</b> 한 줄로 ㉢과 ㉣이 동시에 정리된다.",
+  src:"통합방위법 §2·§12·§21", chk:"확인"},
+
+ {id:"2026-실무-31",y:2026,s:"실무종합",n:31,topic:"테러취약시설 안전활동 규칙 — 등급과 지정",
+  ask:"「테러취약시설 안전활동에 관한 규칙」에 대한 설명으로 가장 적절한 것은?",
+  opts:["테러취약시설의 지정 등은 시·도경찰청장이 행한다.",
+        "「공관지역」이란 소유자 여하를 불문하고 공관장의 주거를 포함하여 공관의 목적으로 사용되는 건물과 건물의 부분 및 부속토지를 말한다.",
+        "「다중이용건축물등」 중 B급은 테러에 의하여 파괴되거나 기능 마비 시 제한된 지역의 대테러진압작전이 요구되고, 국민생활에 결정적인 영향을 미칠 수 있는 건축물 또는 시설을 말한다.",
+        "시·도경찰청장은 관할 내 다중이용건축물등 전체에 대해 해당 시설 관리자의 동의를 받아 분기 1회 이상 지도·점검을 실시하여야 한다."],
+  ans:"②",
+  jd:["① X — 테러취약시설의 지정 등은 <b>경찰청장</b>이 행한다.",
+      "② O — 공관지역의 정의(외교관계에 관한 빈 협약의 정의를 그대로 옮긴 것).",
+      "③ X — B급 정의에 <b>C급</b>의 요소가 섞여 있다. B급은 「<b>일부</b> 지역의 대테러진압작전이 요구되고 <b>국민생활에 중대한</b> 영향」이다.",
+      "④ X — 지도·점검의 주체·대상·주기가 원문과 다르다. 등급별로 주기가 다르다."],
+  trap:"T6 등급 요소 섞기",
+  ai:"③이 이 문항의 핵심이다. A·B·C 세 등급의 정의는 <b>같은 문형에 낱말만 다른</b> 구조라서, 한 낱말씩 옮기면 그럴듯한 가짜가 얼마든지 만들어진다.<br>대응은 하나뿐 — <b>등급 정의를 2×3 표로 외운다.</b> 지문을 읽고 판단하려 하면 반드시 진다.",
+  read:"「가장 적절한 것」이므로 <b>확실한 하나</b>를 찾는다. ②의 공관지역 정의는 <b>「소유자 여하를 불문하고」</b>라는 특이한 표현이 있어 기억에 남는다. 이런 <b>튀는 문구</b>는 원문 그대로일 가능성이 높다 — 출제자가 만들어 낼 수 있는 문장이 아니기 때문이다.<br>일반화하면: <b>어색하고 낯선 표현일수록 원문이고, 매끄럽고 자연스러운 표현일수록 가공된 것</b>일 때가 많다. 법령 문장은 원래 매끄럽지 않다.",
+  memo:"등급 표를 <b>「작전 범위 × 국민생활 영향」</b> 2축으로.<br>· <b>A급</b> — 광범위한 지역의 대테러진압작전 요구 / 국민생활에 <b>결정적</b> 영향<br>· <b>B급</b> — <b>일부</b> 지역의 작전 요구 / <b>중대한</b> 영향<br>· <b>C급</b> — <b>제한된</b> 지역의 작전 요구 / <b>상당한</b> 영향<br>낱말 사다리: 작전 <b>광범위 → 일부 → 제한</b>, 영향 <b>결정적 → 중대한 → 상당한</b>.<br>지정 주체는 <b>경찰청장</b>. 이 문항은 훈령 원문 미확보로 <b>[미확인]</b>.",
+  law:"등급을 나누는 목적은 <b>점검 주기와 자원 배분</b>이다. 전국의 다중이용건축물을 같은 주기로 점검하면 인력이 감당되지 않는다. 그래서 파괴됐을 때의 파장이 큰 곳부터 자주 본다.<br>지정 주체를 <b>경찰청장</b>으로 올려 둔 것도 그래서다. 시설 지정은 곧 <b>전국 단위 자원 배분</b>이므로 시·도별로 제각기 정하면 기준이 흔들린다. 5번(국가경찰위원회 사무)·7번(경과 전과 사유)에서 본 것과 같은 원리다 — <b>기준을 세우는 일은 위로, 집행하는 일은 아래로.</b> 이 축 하나로 「누가 하는가」 문제 대부분이 정리된다.",
+  src:"테러취약시설 안전활동에 관한 규칙(훈령 원문 미대조)", chk:"미확인"},
+
+ {id:"2026-실무-32",y:2026,s:"실무종합",n:32,tr:true,topic:"개인형 이동장치 — 보도 통행 예외는 「자전거」에만",
+  ask:"도로교통 관련 법령상 개인형 이동장치에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["개인형 이동장치란 「도로교통법」 제2조 제19호 나목의 원동기장치자전거 중 시속 25킬로미터 이상으로 운행할 경우 전동기가 작동하지 아니하고 차체 중량이 30킬로그램 미만인 것으로서 행정안전부령으로 정하는 것을 말한다.",
+        "전동킥보드 및 전동이륜평행차는 1명, 전동기의 동력만으로 움직일 수 있는 자전거는 2명의 승차정원을 초과하여 동승자를 태우고 운전하여서는 아니 되며, 이를 위반한 경우 범칙금 4만 원이 부과된다.",
+        "어린이·노인, 그 밖에 행정안전부령으로 정하는 신체장애인이 개인형 이동장치를 운전하는 경우 보도를 통행할 수 있다. 이 경우 개인형 이동장치의 운전자는 보도 중앙으로부터 차도 쪽 또는 안전표지로 지정된 곳으로 서행하여야 하며, 보행자의 통행에 방해가 될 때에는 일시정지하여야 한다.",
+        "개인형 이동장치의 운전자가 횡단보도를 이용하여 도로를 횡단할 때에는 개인형 이동장치에서 내려서 개인형 이동장치를 끌거나 들고 보행하여야 한다."],
+  ans:"③",
+  jd:["① O — 도교법 §2 19의2. 25km/h·30kg 두 요건.",
+      "② O — 시행규칙 §33의3(킥보드·이륜평행차 1명, 전동기 동력 자전거 2명). 범칙금액은 별표8 미대조.",
+      "③ X — §13의2④ 1호의 예외 주어는 「<b>자전거</b>를 운전하는 경우」다. <b>개인형 이동장치는 해당하지 않는다.</b> 더구나 1호 단서는 전기자전거조차 <b>원동기를 끄지 않으면 제외</b>한다.",
+      "④ O — §13의2⑥ 횡단보도 이용 시 내려서 끌거나 들고 보행."],
+  trap:"T1 주어 바꾸기 — 이 시험의 대표 문항",
+  ai:"조문 제목부터 「<b>자전거등</b>의 통행방법 특례」다. 「자전거등」은 <b>자전거 + 개인형 이동장치</b>를 함께 부르는 정의어(§2 21의2)이고, §13의2의 거의 모든 항이 이 「자전거등」을 주어로 쓴다.<br>그런데 <b>④항 1호만</b> 「자전거를 운전하는 경우」로 딱 한 글자(등)가 빠져 있다. 출제자는 정확히 그 자리를 짚었다.<br>지문을 보면 뒷부분(보도 중앙으로부터 차도 쪽, 서행, 방해 시 일시정지)이 조문 그대로라 문장 전체가 매우 믿음직하게 읽힌다. <b>정확한 부분이 길수록 바뀐 한 곳이 안 보인다</b>는 이 시험의 원리가 가장 잘 드러난 문항이다.",
+  read:"이 문항의 독해는 <b>정의어의 「등」 한 글자를 보는 것</b>이다.<br>「자전거」와 「자전거등」은 <b>서로 다른 법률 용어</b>다. 「등」이 붙으면 개인형 이동장치가 들어오고, 없으면 빠진다. 16번에서 「A·B·C 등을 규율하여」의 「등」을 다뤘는데, 그때는 <b>범위를 넓히는 등</b>이었고 여기서는 <b>정의어의 일부인 등</b>이다. 같은 글자가 자리에 따라 다른 일을 한다.<br>실전 요령: 도교법 지문을 읽을 때 <b>「자전거」·「자전거등」·「자동차등」·「차마」</b>가 나오면 그 자리에 동그라미를 친다. 이 네 정의어의 범위 차이가 도교법 문제의 절반을 만든다.<br>· <b>차마</b> = 차 + 우마 · <b>자동차등</b> = 자동차 + 원동기장치자전거 · <b>자전거등</b> = 자전거 + 개인형 이동장치",
+  memo:"개인형 이동장치 숫자·규정 한 묶음.<br>· <b>정의</b> — 25km/h 이상에서 전동기 미작동 + 차체 30kg 미만(§2 19의2)<br>· <b>승차정원</b> — 킥보드·이륜평행차 <b>1명</b> / 전동기 동력 자전거 <b>2명</b>(시행규칙 §33의3)<br>· <b>보도 통행 예외</b> — <b>자전거만</b>. 어린이·노인·신체장애인이 <b>자전거</b>를 운전할 때(전기자전거는 원동기를 끈 경우만)<br>· <b>횡단보도</b> — 내려서 끌거나 들고 보행(§13의2⑥)<br>· <b>어린이</b> — 보호자가 개인형 이동장치를 운전하게 해서는 안 됨(§11④)<br>한 줄: <b>「동력이 붙으면 보도에서 밀어낸다.」</b> 이 원칙 하나로 보도 예외·전기자전거 단서·어린이 금지가 전부 설명된다.",
+  law:"왜 개인형 이동장치는 보도 예외에서 빠졌을까. 세 겹의 이유가 있다.<br>첫째, <b>어린이는 애초에 운전할 수 없다</b>(§11④). 보호자가 태워서도 안 된다. 그러니 어린이 예외를 개인형 이동장치에 적용할 여지 자체가 없다.<br>둘째, <b>속도와 질량</b>이다. 보도는 시속 4km로 걷는 사람의 공간이다. 자전거는 페달을 멈추면 곧 서지만, 전동 장치는 동력이 계속 걸려 있어 보행자와 부딪히면 피해가 다르다.<br>셋째, 그래서 1호 단서는 <b>전기자전거조차</b> 「원동기를 끄지 않으면 제외」한다. 같은 자전거라도 <b>동력이 켜져 있으면 안 된다</b>는 것이다.<br>세 겹을 관통하는 한 문장이 바로 <b>「동력이 붙으면 보도에서 밀어낸다」</b>이다. 이 문장을 알면 조문을 못 외웠어도 ③이 어색해진다.",
+  prac:"현장 판단 세 가지.<br>· <b>노인이 킥보드로 보도 주행</b> → 보도통행 위반이다. 자전거 예외는 적용되지 않는다.<br>· <b>어린이가 킥보드 운전</b> → 어린이 본인이 아니라 <b>보호자가 §11④ 위반</b>이다. 처분 상대를 잘못 잡지 않도록 주의한다.<br>· <b>횡단보도를 타고 건넘</b> → §13의2⑥ 위반. 이 지점이 사고처리에서 특히 중요하다. 내려서 끌면 <b>보행자</b>로 보호받지만, 타고 건너면 <b>차</b>로 취급될 수 있어 과실 비율과 보험 처리가 완전히 달라진다.",
+  src:"도로교통법 §2·§11·§13의2 · 시행규칙 §33의3", chk:"확인", go:{g:"docs",p:"doc_manual",q:"개인형 이동장치"}},
+
+ {id:"2026-실무-33",y:2026,s:"실무종합",n:33,tr:true,topic:"음주운전 판례 — 보호조치 뒤 측정요구의 조건절",
+  ask:"음주운전 관련 판례의 내용으로 가장 적절하지 않은 것은?",
+  opts:["음주운전 신고를 받고 출동한 경찰관이 만취한 상태로 시동이 걸린 차량 운전석에 앉아있는 피고인을 발견하고 음주측정을 위해 하차를 요구함으로써 「도로교통법」 제44조 제2항이 정한 음주측정에 관한 직무에 착수하였다고 할 수 있다.",
+        "운전자가 호흡측정기에 숨을 내쉬는 시늉만 하는 등 형식적으로 음주측정에 응하였을 뿐 거듭된 요구에도 측정수치가 나타날 정도로 숨을 제대로 불어넣지 아니하였다면, 정당한 사유 없이 호흡측정에 불응한 이상 음주측정불응죄는 성립한다.",
+        "운전자가 정당한 이유 없이 호흡측정 결과 확인을 거부하면서 시간을 보내다가 상당한 시간이 경과한 후에야 혈액채취의 방법에 의한 측정을 요구하는 경우에는, 경찰공무원이 혈액채취를 실시하지 않았더라도 호흡측정기에 의한 측정 결과만으로 음주운전 사실을 증명할 수 있다.",
+        "경찰관이 술에 취한 상태에서 자동차를 운전한 것으로 보이는 피고인을 「경찰관 직무집행법」 제4조 제1항에 따른 보호조치 대상자로 보아 지구대로 데려온 직후 3회에 걸쳐 음주측정을 요구하였는데 피고인이 불응하여 음주측정불응죄로 기소된 사안에서, 위법한 보호조치 상태를 이용하여 음주측정 요구가 이루어졌다는 등의 특별한 사정이 없다고 하더라도 이러한 음주측정 요구는 위법한 체포상태에서 이루어진 것으로 음주측정불응죄가 성립하지 아니한다."],
+  ans:"④",
+  jd:["① O — 대법원 2020. 8. 20. 2020도7193. 「하차 요구」가 §44② 직무의 착수 시점이다.",
+      "② O — 대법원 2000. 4. 21. 99도5210. 시늉만 하는 것은 실질적 불응이고, 나중에 채혈을 요구해도 이미 성립한 불응죄에 영향이 없다.",
+      "③ O — 대법원 2002. 3. 15. 2001도7121. 채혈 요구는 결과 제시 시점에 <b>상당히 근접한 때</b>에만 정당하다.",
+      "④ X — 대법원 2012. 2. 9. 2011도4328의 결론은 정반대다. 「위법한 보호조치 상태를 이용하여 측정을 요구했다는 등 <b>특별한 사정이 없는 한</b> 측정 요구는 적법하고, 불응하면 죄가 성립한다」. 지문은 조건절을 뒤집었다."],
+  trap:"T5 판례 조건절 반전 — 이 시험에서 가장 정교한 지문",
+  ai:"④는 사실관계(보호조치 대상자로 지구대에 데려온 직후 3회 요구, 불응, 기소)를 <b>판결문 그대로</b> 옮겼다. 바뀐 것은 「특별한 사정이 <b>없는 한</b> … 적법」을 「특별한 사정이 <b>없다고 하더라도</b> … 위법」으로 돌린 것 하나다.<br>문장의 95%가 원문이라 눈이 미끄러진다. 게다가 결론이 「피고인에게 유리」한 쪽이어서, 「보호조치가 위법하면 측정도 위법하다」는 어렴풋한 기억과 맞아떨어진다. 그 어렴풋함이 함정이다.",
+  read:"판례 지문에서 <b>조건 접속어</b>를 만나면 멈춘다 — <b>「~없는 한」 「~하더라도」 「~한 이상」 「~에 한하여」</b>.<br>멈춰서 할 일은 하나다. <b>조건의 방향(있음/없음)과 결론의 방향(적법/위법)이 짝이 맞는지</b> 확인한다.<br>원래 판례의 사슬은 이렇다.<br>· 보호조치가 <b>적법</b>했다 → 측정요구 <b>적법</b> → 불응하면 죄 <b>성립</b><br>· 보호조치가 <b>위법</b>했고 그 상태를 <b>이용</b>했다 → 측정요구 <b>위법</b> → 죄 <b>불성립</b><br>즉 <b>보호조치의 적법성이 측정요구의 적법성을 결정한다.</b> 이 사슬을 알면 「특별한 사정이 없어도 위법」이라는 말이 <b>사슬을 끊어 버리는 문장</b>임을 바로 안다.<br>①~③도 한 줄씩 새겨 둘 값이 있다. ①은 <b>착수 시점</b>, ②는 <b>불응의 실질</b>, ③은 <b>채혈 요구의 시한</b>이다. 넷을 합치면 음주 단속의 처음부터 끝까지가 된다.",
+  memo:"음주 판례 네 개를 <b>시간 순서</b>로 꿴다.<br>① <b>착수</b> — 만취·시동 걸린 차, 하차 요구 = §44② 직무 착수(2020도7193). 이후 도주 제지도 정당한 직무집행<br>② <b>불응</b> — 시늉만 = 실질적 불응. 나중 채혈 요구는 무관(99도5210)<br>③ <b>채혈</b> — 결과 제시에 <b>근접한 시점</b>의 요구만 정당. 늦으면 호흡 결과만으로 증명(2001도7121)<br>④ <b>보호조치</b> — 보호조치가 적법하면 그 상태의 측정요구도 적법. 「위법한 보호조치를 <b>이용한</b> 특별한 사정」이 있어야 위법(2011도4328)<br>한 줄: <b>「착수 → 불응 → 채혈 → 보호조치」</b>. 네 판례가 단속 흐름 그대로 배열된다.",
+  law:"이 넷을 관통하는 원리는 <b>「적법성의 사슬」</b>이다. 앞 단계가 무너지면 뒤 단계가 통째로 무너진다.<br>연행(현행범체포·긴급체포·임의동행·보호조치) → 측정요구 → 측정 결과 → 유죄. 이 사슬의 어느 고리가 끊어져도 증거는 쓸 수 없게 된다(위법수집증거배제).<br>그래서 판례는 <b>연행의 근거</b>를 집요하게 따진다. 11번(보호조치 §4의 요건과 3호 단서)이 왜 중요한지가 여기서 드러난다 — 11번은 <b>사슬의 첫 고리</b>이고, 33번은 그 고리가 끊어졌을 때 무슨 일이 벌어지는지를 보여 준다. 두 문항은 사실상 하나의 문제다.<br>덧붙여 ④의 논리는 「보호조치가 위법하기만 하면 무조건 무죄」가 아니라 <b>「그 위법 상태를 이용했는가」</b>를 묻는 것이다. 위법과 측정요구 사이의 <b>인과</b>를 본다. 위법수집증거배제법칙의 「인과관계 희석」 논의와 같은 뿌리다.",
+  prac:"현장 기록 네 가지.<br>· <b>보호조치로 데려온 경우</b> → 측정 요구 전에 <b>경직법 §4① 요건 충족 사실</b>(주취 정도, 자기·타인 위해 우려, 보호자 유무)을 먼저 적는다. 이 한 칸이 사슬의 첫 고리다.<br>· <b>시늉만 하는 사람</b> → 방법을 설명하고 <b>다시 요구한 사실과 횟수</b>를 적는다. 그것이 「거듭된 요구」 요건이다.<br>· <b>채혈 요구</b> → 호흡 결과를 제시한 <b>시각</b>과 요구한 <b>시각</b>을 함께 적는다. 늦은 요구는 무시해도 되지만, 늦었다는 사실은 기록으로 남아야 한다.<br>· <b>채혈 고지</b> → 이의가 있으면 채혈로 다시 잴 수 있다는 것, <b>채혈은 거부할 수 있다</b>는 것, 다만 어느 것에도 응하지 않으면 측정거부가 된다는 것 — 세 가지를 따로 고지하고 시각을 남긴다.",
+  src:"대법원 2020도7193 · 99도5210 · 2001도7121 · 2011도4328 (전부 원문 대조)", chk:"확인", go:{g:"ref",p:"precedent",q:"음주"}},
+
+ {id:"2026-실무-34",y:2026,s:"실무종합",n:34,tr:true,topic:"주정차 금지(§32)와 주차 금지(§33)의 구별",
+  ask:"「도로교통법」상 주차 및 정차가 모두 금지된 장소에 해당하지 않는 것은? (다만 이 법이나 이 법에 따른 명령 또는 경찰공무원의 지시를 따르는 경우와 위험방지를 위하여 일시정지하는 경우는 고려하지 않음)",
+  opts:["도로공사를 하고 있는 경우에는 그 공사 구역의 양쪽 가장자리로부터 5미터 이내인 곳",
+        "안전지대가 설치된 도로에서는 그 안전지대의 사방으로부터 각각 10미터 이내인 곳",
+        "건널목의 가장자리 또는 횡단보도로부터 10미터 이내인 곳",
+        "교차로의 가장자리나 도로의 모퉁이로부터 5미터 이내인 곳"],
+  ans:"①",
+  jd:["① <b>정답</b> — 도로공사 구역 양쪽 가장자리 5m는 <b>§33(주차금지)</b>에만 있다. 정차는 할 수 있다.",
+      "② O — §32 3호. 주정차 모두 금지.",
+      "③ O — §32 5호. 주정차 모두 금지.",
+      "④ O — §32 2호. 주정차 모두 금지."],
+  trap:"T6 조문 짝(§32 / §33) 구별",
+  ai:"§33의 항목 하나를 §32의 항목 셋 사이에 끼워 넣었다. 네 지문이 모두 <b>「○미터 이내인 곳」</b>이라는 같은 형식이라 겉으로는 구별이 되지 않는다.<br>더구나 실무에서 공사구간 주정차는 늘 단속 대상이라, 현장 감각으로는 ①도 「금지」로 느껴진다. <b>아는 것이 오히려 방해가 되는</b> 구조다.",
+  read:"두 조문을 가르는 기준을 <b>말로</b> 세워 두면 조문 번호를 몰라도 갈린다.<br>· <b>§32(정차·주차 모두 금지)</b> — <b>잠깐 서 있는 것조차 위험한 곳</b>. 교차로·횡단보도·건널목·보도·안전지대·버스정류장·소방시설·어린이보호구역<br>· <b>§33(주차만 금지)</b> — <b>오래 세워 두면 문제인 곳</b>. 터널 안·다리 위·도로공사 구역·다중이용업소 앞<br>공사구간에 잠깐 정차하는 것은 그 자체로 위험하지 않다. 다만 <b>세워 두면</b> 공사 차량과 자재 반입을 막는다. 그래서 §33이다.<br>이 기준으로 네 지문을 훑으면 ①만 성격이 다르다는 것이 <b>거리 숫자를 보기 전에</b> 드러난다.",
+  memo:"거리와 조문을 <b>따로</b> 외운다. 둘을 섞으면 반드시 틀린다.<br><b>§32 (정차·주차 모두 금지) 8호</b><br>① 교차로·횡단보도·건널목·보도 ② 교차로 가장자리·도로 모퉁이 <b>5m</b> ③ 안전지대 사방 <b>10m</b> ④ 버스정류장 표지 <b>10m</b> ⑤ 건널목 가장자리·횡단보도 <b>10m</b> ⑥ 소방용수시설·소방시설 <b>5m</b> ⑦ 시·도경찰청장 지정 ⑧ 어린이보호구역<br><b>§33 (주차만 금지) 3호</b><br>① 터널 안·다리 위 ② 도로공사 구역 양쪽 가장자리 <b>5m</b>·다중이용업소 <b>5m</b> ③ 시·도경찰청장 지정<br>거리 고리: <b>5m = 교차로·모퉁이·소방·공사·다중이용업소</b> / <b>10m = 안전지대·정류장·건널목·횡단보도</b>.",
+  law:"정차와 주차를 나눈 것은 <b>정의(§2)</b>에서 시작한다. 주차는 「계속 정지 또는 운전자가 즉시 운전할 수 없는 상태」이고, 정차는 「5분을 초과하지 않는 주차 외의 정지」다. 곧 <b>운전자가 붙어 있고 곧 뺄 수 있는가</b>가 갈림길이다.<br>그래서 위험의 성격이 다르다. 교차로·횡단보도는 <b>차가 서 있다는 사실 자체</b>가 시야를 막고 보행자를 위협하므로 잠깐도 안 된다(§32). 터널·다리·공사구간은 <b>차가 방치되어 있을 때</b> 통행과 작업을 막으므로 주차만 막는다(§33).<br>정리하면 <b>§32는 「존재」가 위험한 곳, §33은 「방치」가 위험한 곳</b>이다. 이 한 문장이 두 조문 열한 개 항목을 전부 나눈다.",
+  prac:"현장 판단 요령.<br>· <b>공사구간 옆에 잠깐 선 차</b> → §33 위반이 아니다. 5분 초과 여부와 운전자 이탈 여부를 보고 <b>주차</b>로 평가될 때만 단속한다.<br>· <b>§32 장소</b>는 정차만 해도 단속 대상이다. 「잠깐 섰다」는 항변이 통하지 않는다.<br>· 어린이보호구역(§32 8호)은 <b>과태료·범칙금이 가중</b>되므로 일반 구간과 금액이 다르다. 별표 8과 시행규칙 별표 10을 함께 본다.<br>· 견인 여부는 별도 판단이다. 금지 장소라고 모두 견인 대상은 아니다.",
+  src:"도로교통법 §2·§32·§33", chk:"확인", go:{g:"ref",p:"laws",q:"주차"}},
+
+ {id:"2026-실무-35",y:2026,s:"실무종합",n:35,topic:"정보수집 규정 — 비공식 직함은 금지행위",
+  ask:"「경찰관의 정보수집 및 처리 등에 관한 규정」상 경찰의 정보활동에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["경찰관은 법령의 직무 범위를 벗어나 개인의 동향 등을 파악하기 위해 사생활에 관한 정보를 수집·작성·배포하는 행위를 해서는 안 된다.",
+        "경찰관은 정보를 수집하는 경우에 상대방에게 자신의 신분을 밝히고 정보 수집의 목적을 설명해야 하지만, 범죄의 대응을 위한 정보활동에 현저한 지장을 초래할 우려가 있는 경우에는 이러한 절차를 생략할 수 있다.",
+        "경찰관은 시민사회 단체에 상시적으로 출입해서는 안 되며, 정보활동을 위해 필요한 경우에 한정하여 일시적으로만 출입해야 한다.",
+        "경찰관은 국민의 생명·신체의 안전이나 국가안보에 긴박한 위험이 발생할 우려가 있는 경우에는 직무와 무관한 비공식적 직함을 사용하는 행위를 할 수 있다."],
+  ans:"④",
+  jd:["① O — §2② 2호 금지행위.",
+      "② O — §4①② 고지 원칙과 생략 사유.",
+      "③ O — §5 상시 출입 금지.",
+      "④ X — 「직무와 무관한 비공식적 직함 사용」은 <b>금지행위</b>다. 긴박한 위험은 <b>고지 절차</b>를 생략할 수 있는 사유일 뿐, 금지행위를 허용하는 사유가 아니다."],
+  trap:"T3 있지도 않은 예외 만들기",
+  ai:"이 문항의 수법이 특히 교묘하다. <b>다른 조문에 실제로 있는 예외 사유</b>(§4② 1호 「국민의 생명·신체의 안전이나 국가안보에 긴박한 위험이 발생할 우려가 있는 경우」)를 가져다가, <b>엉뚱한 본문</b>(금지행위)에 붙였다.<br>그래서 예외 사유 자체는 익숙한 문구다. 「어디선가 본 문장」이라는 느낌이 판단을 흐린다. <b>예외 조항은 반드시 「어느 본문에 붙은 예외인지」와 함께</b> 외워야 한다.",
+  read:"조문 구조를 <b>「본문 – 단서」 쌍</b>으로 읽는 훈련이 필요하다.<br>· §2② = <b>금지행위 목록</b>(정치 관여, 사생활 정보 수집, 자료 제출 강요). <b>단서 없음</b> — 어떤 사유로도 허용되지 않는다.<br>· §4① = <b>고지 의무</b>. §4② = 그 고지를 생략할 수 있는 <b>단서</b>(긴박한 위험 / 범죄 대응 지장).<br>지문 ④는 §4②의 단서를 §2②의 목록에 옮겨 붙였다. 두 조문을 한 장에 놓고 보면 <b>단서가 넘어갈 수 없는 벽</b>이 보인다.<br>일반화: <b>「~하는 경우에는 ~할 수 있다」를 보면, 그 예외가 원래 어느 의무에 붙어 있었는지</b>를 되짚는다. 넘어온 예외는 반드시 오답이다.",
+  memo:"이 규정은 <b>금지 3 · 절차 2</b>로 정리된다.<br><b>금지행위(§2②)</b> — ①정치 관여 목적 정보활동 ②직무 범위를 벗어난 사생활 정보 ③자료 제출·의견 표명 <b>강요</b><br>여기에 시행 관련 금지로 <b>비공식 직함 사용</b>·<b>시민사회단체 상시 출입</b>·<b>언론사 상시 출입</b>이 더해진다.<br><b>절차(§4)</b> — 원칙: 신분 밝히고 목적 설명, 강제적 방법 금지. 생략 사유 둘: ①생명·신체·국가안보 <b>긴박한 위험</b> ②범죄 대응에 <b>현저한 지장</b><br>한 줄: <b>「금지에는 예외가 없고, 고지에는 예외가 둘 있다.」</b>",
+  law:"이 규정은 <b>2020년 정보경찰 개혁</b>의 산물이다. 종전에는 정보관이 신분을 밝히지 않고 기관·단체에 상주하며 동향을 수집하는 관행이 있었고, 그것이 사찰 논란으로 이어졌다.<br>그래서 규정은 두 가지를 못 박았다. 첫째 <b>목적</b> — 정치 관여와 사생활 수집은 어떤 명분으로도 안 된다(금지에 단서 없음). 둘째 <b>방법</b> — 누구인지 밝히고 왜 묻는지 말한다(고지 의무).<br>고지에만 예외를 둔 이유는 실무 때문이다. 강력범죄 첩보를 수집하면서 「저는 경찰관이고 이 범죄를 수사 중입니다」라고 밝히면 정보가 끊긴다. 그러나 <b>신분을 숨기는 것</b>과 <b>가짜 직함을 쓰는 것</b>은 다르다. 앞은 소극적 미고지이고 뒤는 적극적 기망이다. 법은 앞만 허용했다. 이 선을 알면 ④가 왜 안 되는지 스스로 설명된다.",
+  src:"경찰관의 정보수집 및 처리 등에 관한 규정 §2·§4·§5", chk:"확인"},
+
+ {id:"2026-실무-36",y:2026,s:"실무종합",n:36,topic:"집시법 철회신고 — 벌금이 아니라 과태료",
+  ask:"「집회 및 시위에 관한 법률」상 철회신고에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["주최자는 신고한 옥외집회 또는 시위를 하지 아니하게 된 경우에는 신고서에 적힌 집회 일시 24시간 전에 그 철회사유 등을 적은 철회신고서를 관할경찰관서장에게 제출하여야 한다.",
+        "철회신고서를 받은 관할경찰관서장은 금지 통고를 한 집회나 시위가 있는 경우에는 그 금지 통고를 받은 주최자에게 철회 사실을 즉시 알려야 한다.",
+        "통지를 받은 주최자는 그 금지 통고된 집회 또는 시위를 최초에 신고한 대로 개최할 수 있으며, 금지 통고 등으로 시기를 놓친 경우에는 일시를 새로 정하여 집회 또는 시위를 시작하기 24시간 전에 관할경찰관서장에게 신고서를 제출하고 개최할 수 있다.",
+        "먼저 신고된 옥외집회 또는 시위의 주최자가 정당한 사유 없이 철회신고서를 제출하지 않은 경우에는 100만 원 이하의 벌금에 처한다."],
+  ans:"④",
+  jd:["① O — §6③ 24시간 전 철회신고.",
+      "② O — §6④ 금지통고 받은 주최자에게 즉시 통지.",
+      "③ O — §6⑤ 최초 신고대로 개최, 시기를 놓쳤으면 24시간 전 재신고.",
+      "④ X — <b>100만 원 이하의 과태료</b>다(§26). 벌금이 아니다."],
+  trap:"T6 벌금 ↔ 과태료",
+  ai:"금액(100만 원)은 그대로 두고 <b>제재의 종류</b>만 바꿨다. 둘 다 「100만 원 이하」라는 같은 형식이라 눈으로는 구별되지 않는다.<br>그런데 실질은 크게 다르다. <b>벌금</b>은 형벌이라 전과가 남고 형사절차를 거치며, <b>과태료</b>는 행정질서벌이라 전과가 남지 않고 질서위반행위규제법에 따른 절차로 간다. 집시법에서 과태료는 이 조문 <b>하나뿐</b>이라 그 자체로 외울 만하다.",
+  read:"제재 규정을 읽을 때는 <b>「금액」이 아니라 「종류」</b>를 먼저 본다. 종류는 넷이다 — <b>징역·벌금(형벌) / 과태료(행정질서벌) / 과징금·이행강제금(행정상 제재)</b>.<br>판별법: <b>행위의 성질</b>을 본다. 형벌은 <b>사회적 비난</b>이 필요한 행위에 붙고, 과태료는 <b>신고·보고 같은 협력 의무</b> 위반에 붙는다.<br>철회신고를 하지 않은 것은 무엇인가. 집회를 열지 않게 됐는데 알려 주지 않은 것 — <b>행정에 대한 협조를 안 한 것</b>이다. 사회적으로 비난할 만한 행위가 아니다. 그러니 <b>과태료</b>다. 조문을 몰라도 성질로 갈린다.",
+  memo:"집시법 제재 구분.<br>· <b>징역·벌금</b> — 미신고 집회 주최, 금지통고 위반, 해산명령 불응, 야간·장소 제한 위반 등 <b>실질적 위반</b><br>· <b>과태료 100만 원 이하</b> — <b>철회신고 미제출</b>(§26). 집시법에서 <b>유일한 과태료</b><br>· 신고 — 옥외집회·시위는 <b>720시간 전부터 48시간 전까지</b> 신고<br>· 철회 — 집회 일시 <b>24시간 전</b>까지<br>· 금지통고 — 신고서 접수 시부터 <b>48시간</b> 이내(다만 뒤늦게 위험이 명백해지면 그 후에도 가능)<br>고리: <b>「720 · 48 · 24 · 48」</b>.",
+  law:"철회신고 의무는 <b>2016년에 새로 들어온</b> 조문이다. 배경이 분명하다 — 집회 장소를 선점할 목적으로 신고만 해 두고 열지 않는 <b>유령집회</b>가 문제였다. 먼저 신고한 쪽이 자리를 잡아 버리면 뒤에 신고한 집회는 금지통고를 받고, 정작 먼저 신고한 집회는 열리지도 않았다.<br>그래서 법은 <b>철회신고를 의무화</b>하고, 철회되면 <b>금지통고 받은 쪽에 즉시 알려</b> 열 수 있게 했다(②③). 집회의 자유를 <b>선점 경쟁</b>으로부터 지키는 장치다.<br>제재를 과태료로 둔 것도 이 취지와 맞는다. 목적은 처벌이 아니라 <b>자리를 비워 주게 하는 것</b>이다. 형벌로 위협하면 신고 자체를 꺼리게 되어 오히려 집회의 자유가 위축된다. <b>목적이 수단을 정한다</b>는 것을 잘 보여 주는 조문이다.",
+  src:"집시법 §6·§8·§26", chk:"확인"},
+
+ {id:"2026-실무-37",y:2026,s:"실무종합",n:37,topic:"집회 판례 — 사전 금지된 집회의 해산명령",
+  ask:"집회 및 시위에 관한 판례의 내용으로 가장 적절하지 않은 것은?",
+  opts:["사전 금지된 집회라면 실제 이루어진 집회가 당초 신고 내용과 달리 평화롭게 개최되는 등 타인의 법익 침해나 기타 공공의 안녕질서에 대하여 직접적이고 명백한 위험을 초래하지 않은 경우라고 하더라도 이에 대한 해산을 명하고 이에 불응하였다면 처벌할 수 있다.",
+        "집회의 자유는 집회에 참가하지 못하게 하는 국가의 강제를 금지할 뿐 아니라, 집회참가자에 대한 검문의 방법으로 시간을 지연시킴으로써 집회장소에 접근하는 것을 방해하는 등 집회의 자유행사에 영향을 미치는 조치도 금지한다.",
+        "경찰청장이 경찰버스들로 서울특별시 서울광장을 둘러싸 통행을 제지한 행위로 인해 청구인들의 거주·이전의 자유가 제한되었다고 할 수는 없다.",
+        "적법한 신고 없이 집회를 개최하려던 사회단체 회원 등이 집회 예정장소가 사전봉쇄되자 인근 교회에 잠시 머문 것은 「집회 및 시위에 관한 법률」상 해산명령의 대상인 집회에 해당하지 않는다."],
+  ans:"①",
+  jd:["① X — 대법원 2011. 10. 13. 2009도13846. 실제 집회가 <b>직접적·명백한 위험을 초래하지 않았다면</b>, 「금지통고된 집회」라는 이유<b>만으로</b> 해산을 명하고 불응을 처벌할 수 없다.",
+      "② O — 검문으로 시간을 지연시켜 접근을 방해하는 것도 집회의 자유 제한이다.",
+      "③ O — 헌재 2011. 6. 30. 2009헌마406. 거주·이전의 자유 제한은 아니고 <b>일반적 행동자유권</b>을 침해해 위헌.",
+      "④ O — 교회에 잠시 머문 것은 해산명령 대상 집회가 아니다."],
+  trap:"T5 판례 결론 반전",
+  ai:"①은 <b>직관과 반대</b>여서 잘 걸린다. 「금지통고를 했으면 그 집회는 불법이니 해산시킬 수 있다」는 것이 상식적 추론이기 때문이다.<br>판례는 그 추론을 끊었다. <b>금지통고와 해산명령은 심사 기준이 다르다</b>는 것이다. 이 구별을 모르면 ①이 맞아 보인다.",
+  read:"①의 문장에는 <b>양보절</b>이 길게 붙어 있다 — 「~하지 않은 경우<b>라고 하더라도</b> ~ 처벌할 수 있다」. 양보절은 「이런 사정이 있어도 결론은 그대로」라고 밀어붙이는 구조다.<br>양보절을 만나면 <b>양보되는 내용이 얼마나 무거운지</b>를 잰다. 여기서 양보되는 것은 「직접적이고 명백한 위험이 없었다」는 사정이다. 이것은 <b>기본권 제한의 핵심 요건</b>이다. 그렇게 무거운 사정을 양보하고도 처벌할 수 있다는 결론은 <b>과하다</b>.<br>일반 원칙: <b>양보절이 무거울수록 그 지문은 틀렸을 가능성이 높다.</b> 법은 무거운 사정을 그냥 넘기지 않는다.",
+  memo:"집회 판례 4개를 <b>단계별</b>로.<br>· <b>신고</b> — 미신고라도 그것만으로 곧바로 해산 대상은 아니다. 타인의 법익·공공질서에 <b>직접적 위험</b>이 있어야 한다<br>· <b>금지통고</b> — 사전 예측에 따른 처분. 그 자체로 해산 근거가 되지 <b>않는다</b>(2009도13846)<br>· <b>해산명령</b> — <b>현장의 실제 위험</b>으로 판단. 요건을 갖춘 해산명령에 불응할 때만 처벌<br>· <b>차벽</b> — 서울광장 전면 차단은 <b>일반적 행동자유권</b> 침해로 위헌(2009헌마406). 거주·이전의 자유는 아니다<br>한 줄: <b>「금지는 예측, 해산은 현장.」</b>",
+  law:"왜 심사 기준을 둘로 나눴을까. <b>금지통고</b>는 집회가 열리기 <b>전에</b> 서류만 보고 하는 판단이다. 정보가 불완전하니 어느 정도 예측에 기댈 수밖에 없다.<br>반면 <b>해산명령</b>은 집회가 <b>열린 뒤</b> 눈앞의 상황을 보고 하는 판단이다. 실제로 평화로운데도 「서류상 금지됐으니 해산」이라고 하면, 사전 예측이 현장의 사실을 덮어 버린다. 그것은 <b>사전 허가제</b>와 다를 바 없고, 헌법 §21②이 금지하는 바다.<br>그래서 판례는 두 단계를 끊어 놓았다. 이 구조는 2번에서 본 <b>외관상 위험 / 오상위험</b>의 문제와 같은 뿌리다 — <b>판단 시점의 정보로 평가하되, 새 정보가 들어오면 다시 판단한다.</b> 경찰법 전체가 이 원리 위에 서 있다.",
+  src:"대법원 2009도13846 · 헌재 2009헌마406(확인) · ②④ 사건번호 미대조", chk:"일부"},
+
+ {id:"2026-실무-38",y:2026,s:"실무종합",n:38,topic:"남북교류협력법 — 재외국민의 신고처",
+  ask:"「남북교류협력에 관한 법률」에 대한 설명으로 가장 적절하지 않은 것은?",
+  opts:["남한의 주민이 북한을 방문하려면 통일부장관의 방문승인을 받아야 하며, 통일부장관이 발급한 증명서를 소지하여야 한다.",
+        "방문승인을 받지 않고 북한을 방문한 자는 3년 이하의 징역 또는 3천만 원 이하의 벌금에 처한다.",
+        "통일부장관은 방문승인을 받은 사람이 거짓이나 그 밖의 부정한 방법으로 방문승인을 받은 경우에는 그 승인을 취소하여야 한다.",
+        "재외국민이 외국에서 북한을 왕래할 때에는 외교부장관이나 재외공관의 장에게 신고하여야 한다."],
+  ans:"④",
+  jd:["① O — §9① 방문승인과 방문증명서.",
+      "② O — §27① 무승인 방문 3년/3천만.",
+      "③ O — §9⑦ 단서. 거짓·부정한 방법이면 <b>취소하여야 한다</b>(기속).",
+      "④ X — <b>통일부장관</b>이나 재외공관의 장에게 신고한다(§9⑧). 외교부장관이 아니다."],
+  trap:"T1 주무부처 바꾸기",
+  ai:"「재외공관」이 외교부 소속이라는 사실이 함정의 재료다. 「재외공관의 장」이 뒤에 나오니 앞의 「외교부장관」도 자연스럽게 읽힌다.<br>그러나 남북 왕래의 <b>주무는 통일부</b>다. 재외공관은 <b>접수 창구</b>로 빌려 쓰는 것일 뿐 주무가 바뀌는 것이 아니다. <b>소속기관과 주무부처를 섞는</b> 전형적인 수법이다.",
+  read:"「A장관이나 B의 장에게」처럼 <b>두 수신처를 나열</b>하면, 둘의 관계를 물어야 한다.<br>· 둘이 같은 계통인가(주무부처 – 그 소속기관)<br>· 아니면 서로 다른 계통인가<br>여기서 「재외공관의 장」은 외교부 소속이지만, 이 신고를 받는 것은 <b>통일부 업무를 대행</b>하는 것이다. 그러니 앞에는 통일부장관이 와야 계통이 맞는다.<br>같은 방법이 39번(법무부장관 vs 출입국관리공무원), 5번(행안부 vs 경찰청)에서도 통한다. <b>나열된 두 주체가 한 계통인지</b>를 보는 것이 T1 함정의 대응법이다.",
+  memo:"남북교류협력법 핵심.<br>· <b>방문</b> — 통일부장관 <b>승인</b> + 방문증명서 소지(§9①)<br>· <b>재외국민</b>이 외국에서 왕래 — <b>통일부장관 또는 재외공관의 장</b>에게 <b>신고</b>(§9⑧). 외국을 거치지 않고 직접 왕래하면 방문증명서 소지<br>· <b>접촉</b> — 북한 주민 접촉은 <b>신고</b>(§9의2)<br>· <b>승인 취소</b> — 거짓·부정한 방법이면 <b>취소하여야</b>(기속), 그 밖의 사유는 취소<b>할 수 있다</b>(재량)<br>· <b>벌칙</b> — 무승인 방문 <b>3년/3천만</b><br>고리: <b>「방문은 승인, 접촉·재외국민은 신고」</b>.",
+  law:"승인과 신고를 나눈 기준은 <b>국가의 통제 필요성</b>이다. <b>승인</b>은 행정청이 판단해서 열어 주는 것이고, <b>신고</b>는 알리기만 하면 되는 것이다.<br>남한 주민이 직접 북한에 들어가는 것은 안전과 안보에 직결되므로 <b>승인</b>이다. 반면 재외국민이 이미 외국에 살면서 북한을 오가는 것은 우리 관할 밖의 이동에 가까우므로 <b>신고</b>로 낮췄다.<br>취소 조항이 <b>기속과 재량으로 갈리는</b> 것도 같은 결이다. 거짓으로 받아낸 승인은 애초에 효력을 인정할 수 없으니 <b>반드시</b> 취소하고, 사정 변경 같은 다른 사유는 형량이 필요하니 <b>할 수 있다</b>로 둔다. 20번(포상금은 재량)·28번(신체검사는 재량)에서 본 「기속과 재량을 가르는 기준」이 여기서도 똑같이 작동한다.",
+  src:"남북교류협력법 §9·§27", chk:"확인"},
+
+ {id:"2026-실무-39",y:2026,s:"실무종합",n:39,topic:"출입국관리법 — 생체정보 제출 요청의 주체",
+  ask:"「출입국관리법」상 외국인의 입국에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["재입국허가를 받은 사람 또는 재입국허가가 면제된 사람으로서 그 허가 또는 면제받은 기간이 끝나기 전에 입국하는 사람은 사증 없이 입국할 수 있다.",
+        "법무부장관은 대한민국의 이익이나 공공의 안전을 해치는 행동을 할 염려가 있다고 인정할 만한 상당한 이유가 있는 사람에 대하여 입국을 금지할 수 있다.",
+        "입국하려는 외국인은 입국심사를 받을 때 법무부령으로 정하는 방법으로 생체정보를 제공하고 본인임을 확인하는 절차에 응하여야 하지만, 외국정부 또는 국제기구의 업무를 수행하기 위하여 입국하는 사람과 그 동반 가족은 그러하지 아니하다.",
+        "출입국관리공무원은 입국심사에 필요한 경우에는 관계 행정기관이 보유하고 있는 외국인의 생체정보의 제출을 요청할 수 있다."],
+  ans:"④",
+  jd:["① O — §7② 1호 사증 면제.",
+      "② O — §11① 3호 입국금지.",
+      "③ O — §12의2① 생체정보 제공 의무와 예외.",
+      "④ X — 관계 행정기관에 생체정보 제출을 요청하는 주체는 <b>법무부장관</b>이다(§12의2③)."],
+  trap:"T1 주체 격 바꾸기",
+  ai:"§12의2 안에서 <b>②항과 ③항이 나란히</b> 있다. ②는 <b>출입국관리공무원</b>이 생체정보 미제공자의 입국을 불허할 수 있다는 것이고, ③은 <b>법무부장관</b>이 관계 기관에 생체정보 제출을 요청할 수 있다는 것이다. 두 항의 주체를 바꿔치기했다.<br>같은 조문 안에 서로 다른 주체가 나오면 <b>반드시 시험 자리</b>다.",
+  read:"행정 주체를 가르는 기준 하나를 세워 둔다.<br>· <b>현장에서 사람을 상대하는 처분</b> → 담당 공무원(출입국관리공무원)<br>· <b>기관 대 기관의 협조 요청, 기준 설정</b> → 장관<br>「관계 행정기관이 보유하고 있는 정보의 제출을 요청」은 <b>기관 대 기관</b>이다. 현장 공무원이 다른 부처에 공문을 보내 자료를 달라고 할 수는 없다.<br>이 기준은 6번(국가수사본부장 임용)·7번(경찰청장이 정하는 사유)·31번(경찰청장 지정)·38번(통일부장관)에서 모두 통한다. <b>「이 사람이 이 일을 할 수 있는 급인가」</b>를 묻는 것이 T1 함정의 유일한 방어다.",
+  memo:"입국 관련 조문 뼈대.<br>· <b>§7</b> 입국 요건 — 유효한 여권 + 사증. 사증 면제 사유(재입국허가·면제, 사증면제협정, 국제친선·관광 등)<br>· <b>§11</b> 입국금지 — <b>법무부장관</b>이 금지. 감염병, 총포·도검 소지, 이익·공공안전 위해 염려, 경제질서·사회질서 해칠 염려 등<br>· <b>§12의2</b> 생체정보 — ①제공 의무 + 예외(17세 미만, 외국정부·국제기구 업무자와 동반 가족 등) ②<b>출입국관리공무원</b>은 미제공 시 입국 불허 가능 ③<b>법무부장관</b>은 관계 기관에 제출 요청<br>한 줄: <b>「금지·요청은 장관, 심사·불허는 공무원.」</b>",
+  law:"생체정보(지문·얼굴)는 <b>바꿀 수 없는 개인정보</b>다. 비밀번호는 유출되면 바꾸면 되지만 지문은 평생 하나다. 그래서 수집·이용에 특별한 통제가 붙는다.<br>③항이 <b>법무부장관</b>을 주체로 삼은 이유가 여기 있다. 다른 부처가 가진 국민·외국인의 생체정보를 넘겨받는 일은 <b>기관 간 정보 이전</b>이고, 개인정보 자기결정권을 깊이 건드린다. 이런 결정은 현장 공무원이 아니라 <b>책임을 지는 자리</b>에서 해야 한다.<br>①항의 예외(외국정부·국제기구 업무자)도 같은 균형이다. 외교 활동을 하는 사람에게까지 생체정보를 요구하면 <b>국제 예양</b>에 어긋난다. 안전과 예양 사이에서 선을 그은 것이 이 조문이다.",
+  src:"출입국관리법 §7·§11·§12의2", chk:"확인"},
+
+ {id:"2026-실무-40",y:2026,s:"실무종합",n:40,topic:"인터폴 국제수배서 — 흑색과 황색",
+  ask:"국제형사경찰기구(인터폴)에서 발부하는 국제수배서에 관한 설명으로 가장 적절하지 않은 것은?",
+  opts:["청색수배서(Blue Notice) — 범죄관련인 소재확인을 목적으로 발부",
+        "흑색수배서(Black Notice) — 실종자 소재확인을 목적으로 발부",
+        "오렌지색수배서(Orange Notice) — 위험물질 경고를 목적으로 발부",
+        "보라색수배서(Purple Notice) — 범죄수법 정보 제공을 목적으로 발부"],
+  ans:"②",
+  jd:["① O — 청색: 범죄관련인의 신원·소재 확인.",
+      "② X — <b>흑색</b>은 <b>신원불상 사망자(변사자)</b>의 신원 확인이다. <b>실종자</b> 소재확인은 <b>황색</b>이다.",
+      "③ O — 오렌지색: 위험물질·폭발물 등 공공안전 위협 경고.",
+      "④ O — 보라색: 범죄수법·수단·은닉 방법 정보 제공."],
+  trap:"T6 색 짝 바꾸기",
+  ai:"여덟 색 가운데 <b>흑색과 황색</b>이 단골이다. 둘 다 「사람을 찾는다」는 점이 같아서 헷갈리기 때문이다.<br>차이는 <b>살았는가 죽었는가</b>다. 황색은 <b>살아 있는 사람</b>(실종자)을 찾고, 흑색은 <b>죽은 사람</b>(신원불상 변사자)의 이름을 찾는다. 색의 어감과 맞아떨어지므로 한 번만 연결해 두면 다시는 안 섞인다.",
+  read:"짝 맞추기 문항은 <b>표를 세로로 읽는다</b>. 지문 순서대로 따라가면 앞 지문의 인상이 뒤에 영향을 준다.<br>요령: 먼저 <b>내가 아는 표를 종이에 적고</b>, 그다음 지문 넷을 표에 대조한다. 27번(장물수배서 색), 31번(테러취약시설 등급)에서 쓴 방법과 같다.<br>이 시험에서 <b>표로 정리해야 풀리는 문항</b>이 다섯이다(27·30·31·40번과 1번). 평소에 표를 만들어 두지 않으면 시험장에서 만들 시간이 없다.",
+  memo:"인터폴 수배서 8종을 <b>목적</b>으로.<br>· <b>적색</b>(Red) — 체포·인도 요청. 가장 강한 것<br>· <b>청색</b>(Blue) — 범죄관련인 신원·소재 확인<br>· <b>녹색</b>(Green) — 상습 국제범죄자 경고<br>· <b>황색</b>(Yellow) — <b>실종자</b>(산 사람) 소재 확인<br>· <b>흑색</b>(Black) — <b>신원불상 변사자</b>(죽은 사람) 신원 확인<br>· <b>오렌지색</b>(Orange) — 위험물질·폭발물 경고<br>· <b>보라색</b>(Purple) — 범죄수법 정보<br>· <b>자주색/특별</b>(UN 특별수배서) — 유엔 안보리 제재 대상<br>고리: <b>「적 체포 · 청 소재 · 녹 상습 · 황 실종 · 흑 변사 · 오렌지 위험물 · 보라 수법」</b>.",
+  law:"인터폴은 <b>수사기관이 아니다.</b> 회원국 경찰 사이의 <b>정보 중계 기구</b>이고, 인터폴 자신에게는 체포 권한도 수사 권한도 없다. 그래서 수배서는 <b>명령</b>이 아니라 <b>요청·통보</b>다. 적색수배서가 있어도 각국은 자국 법에 따라 체포 여부를 스스로 정한다.<br>색을 여덟으로 나눈 이유는 <b>회원국이 무엇을 해 주면 되는지</b>를 한눈에 알리기 위해서다. 적색이면 체포를, 청색이면 소재 확인을, 오렌지면 경계를 하면 된다. 언어가 제각각인 190여 개국이 <b>색 하나로 행동을 통일</b>하는 장치다.<br>27번의 장물수배서 색 구분과 똑같은 발상이다. 정보가 넘칠 때 <b>색으로 우선순위와 행동을 지시하는 것</b>은 경찰 행정의 오래된 도구다.",
+  src:"교과서 정설", chk:"미확인"},
  {id:"2026-형법-04",y:2026,s:"형법",n:4,tr:true,topic:"인과관계 — 선행·후행 교통사고",q:"강간미수 피해자 추락사의 상당인과, 봉침 알레르기 검사 생략, 선행·후행 사고 중 사인 불명 시 후행 운전자 과실의 인과관계 입증, 살인 후 개재 사실이 통상 예견 가능해도 인과 단절? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O 인과 부정","③ O — 「주의의무 다했으면 사망 안 했을 것」이 입증돼야 인과관계 인정","④ X — 통상 예견 가능한 개재 사실은 인과관계를 단절하지 않는다"],trap:"T5",ai:"「통상 예견할 수 있는 것에 지나지 않더라도」 뒤에 「단절」이 오면 문장이 스스로 모순.",prac:"2차 사고 처리의 핵심이 ③. 선행 사고로 쓰러진 사람을 후행 차가 역과했을 때 후행 운전자에게 치사를 물으려면 선행 사고 시점 생존이 입증돼야 한다. 부검·목격자·블박 시각이 증거.",src:"판례(번호 미대조)",chk:"미확인",go:{g:"acci",p:"acc_hub"}},
  {id:"2026-형법-07",y:2026,s:"형법",n:7,tr:true,topic:"책임능력 — 음주운전과 원인에 있어서 자유로운 행위",q:"방화 8회 심신미약, 심신장애의 두 요소, 음주운전 의사로 만취 후 운전한 경우 감경 여부, 성주물성애증 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 판례는 심신미약을 인정","② O","③ O — 원인에 있어서 자유로운 행위(형법 §10③), 감경 불가","④ O"],trap:"T5",ai:"③이 교통 실무의 뿌리 조문. 「마실 때 이미 운전할 생각이었다」가 입증되면 만취 감경이 없다.",prac:"현장 진술서에 음주 전 운전 계획(차를 가지고 왔는지, 대리 부를 생각이었는지)을 적는 이유.",src:"형법 §10③ · 판례(번호 미대조)",chk:"미확인"},
  {id:"2026-형법-13",y:2026,s:"형법",n:13,tr:true,topic:"과실범 — 뒤따르는 차의 안전거리 의무",q:"수직적 분업 감독의무, 공동 과실 경합 실화의 각자 책임, 뒤차의 안전거리·전방주시 의무, 촛불 방 만취자 방치 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 각 과실이 하나의 조건이 됐다면 각자 실화 책임 인정","③ O","④ O"],trap:"T5",ai:"공동 과실은 「누구 것인지 못 가려도 각자 책임」이 원칙.",prac:"추돌사고 과실 판단의 표준 문장이 ③. 「앞차의 돌발 운전에도 연쇄사고가 나지 않도록」이 기준이라 앞차 급제동을 이유로 뒤차 과실이 사라지지 않는다.",src:"판례(번호 미대조)",chk:"미확인",go:{g:"acci",p:"acc_hub"}},
- {id:"2026-형법-18",y:2026,s:"형법",n:18,tr:true,topic:"공동정범 — 도주차량죄와 동승자",q:"전체 모의 없이 순차·암묵 의사연락으로 공동정범 성립?, 사고 후 동승자가 운전자 도주에 가담한 경우 도주차량죄 공동정범, 허위유가증권 교부, 보이스피싱 수거책 미필적 인식 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 전체 모의가 없어도 순차적·암묵적 의사연락이면 공동정범","② O — 도주차량죄는 운전자 신분범, 동승자는 공동정범 불가(과실범 공동정범 특별 사정 제외)","③ O","④ O"],trap:"T5",ai:"「전체 모의 과정이 없었다면 … 인정할 수 없다」는 판례와 정반대. 공모는 정형이 없다.",prac:"뺑소니 조사에서 동승자가 「그냥 가자」고 했어도 도주차량죄 공동정범은 안 된다. 다만 범인도피·증거인멸은 별도 검토.",src:"판례(번호 미대조)",chk:"미확인",go:{g:"docs",p:"accident"}}
-,
+ {id:"2026-형법-18",y:2026,s:"형법",n:18,tr:true,topic:"공동정범 — 도주차량죄와 동승자",q:"전체 모의 없이 순차·암묵 의사연락으로 공동정범 성립?, 사고 후 동승자가 운전자 도주에 가담한 경우 도주차량죄 공동정범, 허위유가증권 교부, 보이스피싱 수거책 미필적 인식 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 전체 모의가 없어도 순차적·암묵적 의사연락이면 공동정범","② O — 도주차량죄는 운전자 신분범, 동승자는 공동정범 불가(과실범 공동정범 특별 사정 제외)","③ O","④ O"],trap:"T5",ai:"「전체 모의 과정이 없었다면 … 인정할 수 없다」는 판례와 정반대. 공모는 정형이 없다.",prac:"뺑소니 조사에서 동승자가 「그냥 가자」고 했어도 도주차량죄 공동정범은 안 된다. 다만 범인도피·증거인멸은 별도 검토.",src:"판례(번호 미대조)",chk:"미확인",go:{g:"docs",p:"accident"}},
  {id:"2026-형법-01",y:2026,s:"형법",n:1,topic:"유추해석금지 — 법정소동죄의 「법원의 재판」",q:"공직선거법 자수 한정해석, 자동차관리법 허위제공에 단순누락 포함 해석, 법정소동죄 「법원의 재판」에 헌재 심판 포함 해석, 군형법 상관명예훼손에 형법 §310 유추적용 — 가장 적절하지 않은 것.",ans:"③",jd:["① O 유추해석 위반(전합)","② O","③ X — 헌재 심판 포함 해석은 허용(불리한 유추 아님)","④ O"],trap:"T5",ai:"기준은 「피고인에게 불리한 확장인가」. ③은 문언 범위 안 해석, ①은 형면제 사유를 좁혀서(불리) 위반.",src:"판례(번호 미대조)",chk:"미확인"},
  {id:"2026-형법-02",y:2026,s:"형법",n:2,topic:"형벌불소급 — 사회봉사명령·제1조②",q:"보호관찰 재판시법, 노역장유치 불소급, 가정폭력 사회봉사명령 불소급 부적용?, 법령 변경 시 반성적 고려 불문 — 옳은 것 조합.",ans:"② (㉠㉡㉣)",jd:["㉠ O","㉡ O","㉢ X — 사회봉사명령도 신체 자유 제한, 불소급 적용","㉣ O 2022 전합(반성적 고려 불문)"],trap:"T6",ai:"이름(보안처분)이 아니라 실질(자유 제한)로 본다. ㉣은 동기설 폐기 최신 전합.",src:"판례(번호 미대조)",chk:"미확인"},
  {id:"2026-형법-03",y:2026,s:"형법",n:3,topic:"범죄 종료시기 — 정보통신망 명예훼손",q:"도주죄 즉시범, 정통망 명예훼손 종료=삭제 시?, 무단이탈 즉시범, 성착취물 소지 계속범 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 게시행위 종료 시 범죄 종료·공소시효 기산","③ O","④ O"],trap:"T5",ai:"「인터넷에 남아 있으니 계속」이라는 직관이 함정. 행위자가 계속 지배하는가로 구별.",src:"판례(번호 미대조)",chk:"미확인"},
@@ -282,64 +1094,395 @@ const EXAM_ITEMS = [
  {id:"2026-행정-38",y:2026,s:"경찰행정학",n:38,topic:"라이트 중첩권위형 — 엘콕 모형 대응",q:"이상적 형태, 엘콕 동반자 모형 유사?, 자치사무·단체위임, 인사 교류·재정 의존 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 동반자=분리권위형, 중첩=교환 모형","③ O","④ O"],trap:"T6",ai:"라이트↔엘콕 대응표.",src:"교과서 정설",chk:"미확인"},
  {id:"2026-행정-39",y:2026,s:"경찰행정학",n:39,topic:"역대 정부 기능배분 기구",q:"김대중·노무현·이명박·박근혜 정부의 법령·추진기구 연결 — 옳은 것 조합.",ans:"② (㉠㉡㉢)",jd:["㉠ O","㉡ O","㉢ O","㉣ X 박근혜=지방자치발전위원회"],trap:"T7",ai:"기구 이름 연대표.",src:"교과서 정설",chk:"미확인"},
  {id:"2026-행정-40",y:2026,s:"경찰행정학",n:40,topic:"지방교부세 — 특별교부세 비율",q:"재원 19.24%·담배 45%, 재난 40%?, 국가장려 3%?, 소방안전교부세 인건비, 민간 보조사업 교부 금지 — 옳은 것 개수.",ans:"① 2개",jd:["㉠ O","㉡ X 재난 50%","㉢ X 국가장려 10%","㉣·㉤ 중 하나 X [미확인]"],trap:"T2",ai:"특별교부세: 지역현안 40·재난 50·국가장려 10.",src:"지방교부세법 §9(미대조)",chk:"미확인"}
+,
+ {id:"2025-실무-01",y:2025,s:"실무종합",n:1,topic:"위험 개념 — 추상적 위험의 정의",q:"경찰법·경직법에서 도출되는 궁극 임무, 공공의 안녕이 상위개념, 구체적 위험 정의, 「실제 가능성은 예측되나 실현이 불확실한 경우」를 추상적 위험이라 할 수 있는가 — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O 구체적 위험 = 개별 사안·가까운 장래·충분한 가능성","④ X — 추상적 위험은 「구체적 위험의 예상가능성」(일반적·추상적 사안에서 손해 발생 가능성). 지문의 정의가 아님"],trap:"T6 정의 바꾸기",ai:"위험 4형제 정의를 서로 바꿔 붙인다. 구체적=개별 사안·충분한 가능성, 추상적=그 예상가능성. 2026년 2번(오상위험)과 세트.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-02",y:2025,s:"실무종합",n:2,topic:"경찰행정의 특수성 4가지",q:"고립성·보수성·조직성·권력성의 정의 — 옳은 것 개수.",ans:"④ 4개",jd:["㉠ O","㉡ O","㉢ O","㉣ O"],trap:"전부 O",ai:"개수 문제에서 「4개」도 답이 된다. 억지로 하나를 틀린 것으로 만들지 않는다.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-03",y:2025,s:"실무종합",n:3,topic:"경찰 기본이념의 법적 근거",q:"대내적·대외적 민주화 방안, 경직법 §1을 정치적 중립주의 근거로?, 경찰법 §1을 경영주의 근거로 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 경직법 §1은 인권존중주의(직권 최소한·남용 금지)의 근거. 정치적 중립은 헌법 §7·경찰법·경찰공무원법","④ O 경찰법 §1 「효율적 임무수행」=경영주의"],trap:"T10 근거 조문 바꾸기",ai:"이념–근거조문 짝: 민주주의=헌법 §1·경찰법 / 법치주의=헌법 §37② / 인권존중=헌법 §10·경직법 §1 / 정치중립=헌법 §7 / 경영주의=경찰법 §1.",src:"경직법 §1 · 경찰법 §1",chk:"미확인"},
+ {id:"2025-실무-04",y:2025,s:"실무종합",n:4,topic:"구국경찰활동 — 화랑부대·장진호",q:"미 해병 1사단 배속 「화랑부대」 소대가 전공을 세운 전투.",ans:"① 장진호전투",jd:["① O","② X 다부동은 경찰 4개 부대 참전","③ X 춘천내평은 6.25 초기 지서 전투","④ X"],trap:"T6",ai:"경찰사 전투 4개: 장진호(화랑부대·미 해병), 다부동(낙동강), 춘천내평(초기 지서), 함안(경남).",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-05",y:2025,s:"실무종합",n:5,topic:"국가경찰위원회·시도자치경찰위원회 공통 규정",q:"성비 노력, 신분보장, 당원·선거직·경찰 등 3년 결격, 법관 2명, 위원장·5명 비상임 — 공통 적용 개수.",ans:"④ 5개",jd:["㉠~㉤ 공통 O","㉥ X 법관 2명은 국가경찰위원회만(§8③)","㉦ X 비상임 구성도 국가경찰위원회만(§7②). 자치경찰위는 위원장·상임위원 2명 상임"],trap:"T6 두 위원회 비교",ai:"두 위원회 비교표: 인원(7/7)·상임(1/2)·법관 요건(有/無)·임명권자(대통령/시도지사).",src:"경찰법 §7·§8·§19·§20",chk:"미확인"},
+ {id:"2025-실무-06",y:2025,s:"실무종합",n:6,topic:"시보 면직 사유 — 제2 평정요소의 범위",q:"징계사유, 교육 중 퇴교처분, 교육성적 60% 미만, 「근무실적·직무수행능력·직무수행태도·포상」 평정점 50% 미만 — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 제2 평정요소는 근무실적·직무수행능력·직무수행태도. 「포상」은 제1 평정요소"],trap:"T8 추가형",ai:"열거에 하나 끼우기. 평정요소 표를 외운다.",src:"경찰공무원 임용령 §20 · 승진임용 규정 §7(미대조)",chk:"미확인"},
+ {id:"2025-실무-07",y:2025,s:"실무종합",n:7,topic:"징계 감경 — 표창 기준의 계급",q:"과실·비난가능성 없음 감경, 감독자 사전 조치 감경, 「경정 이하」는 경찰청장·차관급 표창, 훈장·포장 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 「경감 이하」 경찰공무원등이 경찰청장·차관급 이상 표창. 계급을 올림","④ O"],trap:"T2 계급 바꾸기",ai:"감경 표창 기준: 경감 이하=청장·차관급, 그 위=총리 이상.",src:"경찰공무원 징계령 세부시행규칙 §8(미대조)",chk:"미확인"},
+ {id:"2025-실무-08",y:2025,s:"실무종합",n:8,tr:true,topic:"위해성 경찰장비 — 최루탄 발사각",q:"14세 미만·임산부 전자충격기 금지, 최루탄 발사각 15도?, 안전교육, 가스발사총 1m 이내 얼굴 금지 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 최루탄발사기는 30도 이상, 가스차·살수차는 별도 기준","③ O","④ O"],trap:"T2 각도",ai:"숫자 세트: 전자충격기 14세·임산부 / 가스발사총 1m / 최루탄 30도 / 살수차 등.",prac:"현장 장비 사용 기준은 T-Book 현장대응 편 참고. 각도·거리는 시험과 현장이 같은 숫자다.",src:"위해성 경찰장비의 사용기준 등에 관한 규정(미대조)",chk:"미확인"},
+ {id:"2025-실무-09",y:2025,s:"실무종합",n:9,topic:"국가재정법 결산 절차 순서",q:"중앙관서 결산보고서 → 기재부 국가결산보고서(대통령 승인) → 감사원 검사 → 국회 제출의 순서.",ans:"④ (㉣→㉡→㉢→㉠)",jd:["㉣ 중앙관서 → 기재부","㉡ 기재부 작성·대통령 승인 → 감사원","㉢ 감사원 검사 → 기재부 송부","㉠ 정부 → 국회"],trap:"순서",ai:"아래에서 위로: 관서→기재부→감사원→국회. 날짜: 2월 말·4월 10일·5월 20일·5월 31일.",src:"국가재정법 §58~§61(미대조)",chk:"미확인"},
+ {id:"2025-실무-10",y:2025,s:"실무종합",n:10,topic:"보안업무규정 — 보안대책 수립은 의무",q:"I급비밀 금고 보관, 보안대책 수립 「할 수 있다」?, 보관용기 외부 표시 금지, 보호지역 3구분 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 「수립하여 시행하여야 한다」(기속)","③ O","④ O 제한지역·제한구역·통제구역"],trap:"T4 기속→재량",ai:"보안은 의무. 「할 수 있다」로 풀어 놓으면 답.",src:"보안업무규정(미대조)",chk:"미확인"},
+ {id:"2025-실무-11",y:2025,s:"실무종합",n:11,topic:"언론중재법 — 정정보도에 위법 내용 제외",q:"안 날 3개월·있은 후 6개월, 서면 청구, 명백히 위법하면 거부 가능, 정정보도에 「위법한 내용을 포함」? — 가장 적절하지 않은 것.",ans:"④",jd:["① O §14","② O §15","③ O","④ X — 「위법한 내용은 제외한다」"],trap:"T8 제외→포함",ai:"「제외」를 「포함」으로.",src:"언론중재법 §14·§15(미대조)",chk:"미확인"},
+ {id:"2025-실무-12",y:2025,s:"실무종합",n:12,topic:"경찰통제 — 국정감사는 사후통제",q:"입법예고·행정예고 사전통제, 대통령 임명권 외부통제, 국정감사·조사가 사전통제?, 감사원 직무감찰 사후·외부 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 국정감사·조사는 사후통제(외부는 맞음)","④ O"],trap:"T6 사전↔사후",ai:"사전통제=입법예고·행정예고·예산심의 / 사후=국정감사·감사원·소송.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-13",y:2025,s:"실무종합",n:13,topic:"인권존중 제도 — 인권교육종합계획 3년",q:"국가경찰위 인권 전문가, 수사심의계 감찰 이송, 수사경과 해제 「해야」, 인권교육종합계획 3년 단위 — 가장 적절한 것.",ans:"④",jd:["① X [미확인]","② X [미확인]","③ X 해제「할 수 있다」","④ O 경찰 인권보호 규칙 3년 단위"],trap:"T4",ai:"인권보호 규칙 숫자: 종합계획 3년, 위원 임기 2년, 정기회의 불참 3회.",src:"경찰 인권보호 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-14",y:2025,s:"실무종합",n:14,topic:"감찰처분심의회 심의사항",q:"제척·회피·기피 신청, 이의신청 처리, 결과 공개, 처리·양정 중 심의사항이 아닌 것.",ans:"①",jd:["① X — 제척·기피는 심의회 사항 아님","② O","③ O","④ O"],trap:"T8",ai:"심의회는 「결과」를 다룬다(처리·양정·공개·이의).",src:"경찰 감찰 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-15",y:2025,s:"실무종합",n:15,topic:"경찰 인권위원회 — 권고기구",q:"제도·정책 개선 「명령」?, 임기 2년·두 차례 연임, 3회 불참 해촉, 자문기구 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 자문기구는 「권고」. 명령 불가","② O","③ O","④ O"],trap:"T4 권고→명령",ai:"자문기구=권고. ④가 「자문기구」라고 말해 주고 있다.",src:"경찰 인권보호 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-16",y:2025,s:"실무종합",n:16,topic:"정보공개법 — 외국인도 청구 가능",q:"적극 공개 원칙, 청구권자를 국민으로 한정?, 10일+10일, 생명·신체 보호 비공개 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 외국인도 일정 요건에서 청구 가능(시행령 §3)","③ O","④ O"],trap:"T8",ai:"정보공개는 「모든 국민 + 외국인(거주·학술 등)」.",src:"정보공개법 §5·§11 · 시행령 §3(미대조)",chk:"미확인"},
+ {id:"2025-실무-17",y:2025,s:"실무종합",n:17,topic:"전문직업화의 단점 — 부권주의",q:"전문가가 비전문가의 판단을 무시하고 자기 판단으로 대신하는 문제의 이름.",ans:"② 부권주의",jd:["① 소외=전문지식만 보고 전체를 못 봄","② O 부권주의(paternalism)","③ 차별=진입장벽","④ 사적 이익 이용"],trap:"T6",ai:"클라이니히 전문직업화 4단점: 부권주의·소외·차별·사익 이용.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-18",y:2025,s:"실무종합",n:18,topic:"경찰부패 — Dirty Harry 문제",q:"Dirty Harry 문제의 뜻, 펠드버그·델라트르의 작은 호의 논쟁, 사회 형성재 이론 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — Dirty Harry 문제는 「좋은 목적을 위해 나쁜 수단을 써도 되는가」의 도덕적 딜레마(클로카스)","② O 펠드버그 허용론","③ O 델라트르 금지론","④ O"],trap:"T6 정의 바꾸기",ai:"이름–정의 짝. 작은 호의 논쟁은 펠드버그(허용)·델라트르(금지)·셔먼(미끄러운 경사).",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-19",y:2025,s:"실무종합",n:19,topic:"적극행정 면책 — 면제되는 책임의 범위",q:"징계·문책 요구, 시정 요구, 경고·주의 요구, 개선 요구 중 면책 정의에 없는 것.",ans:"④",jd:["① O","② O","③ O","④ X 개선 요구는 포함 안 됨 [미확인]"],trap:"T8",ai:"면책은 「사람에 대한 책임」을 면하는 것. 제도 개선 요구는 책임이 아니다.",src:"경찰청 적극행정 면책제도 운영규정 §2(미대조)",chk:"미확인"},
+ {id:"2025-실무-20",y:2025,s:"실무종합",n:20,topic:"에크·스펠만 SARA 모델",q:"문제지향 경찰활동의 문제해결과정 모델.",ans:"② SARA",jd:["② O 조사(Scanning)·분석(Analysis)·대응(Response)·평가(Assessment)"],trap:"T6",ai:"골드스타인 POP → 에크·스펠만 SARA.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-21",y:2025,s:"실무종합",n:21,topic:"112신고법 — 출동 현장 촬영",q:"상황실 실시간 확인 목적 촬영, 촬영 사실 표시·고지, 사후 홈페이지 공지?, 보관기간 — 옳은 것 조합.",ans:"① (㉠㉡)",jd:["㉠ O","㉡ O","㉢ X 사후 공지 규정 없음","㉣ X 기간·연장 표현이 다름 [미확인]"],trap:"T2·없는 규정",ai:"2024 시행 신법. 촬영 고지 방식은 바디캠 규정(경직법 §10의6)과 같은 문구.",src:"112신고의 운영 및 처리에 관한 법률 · 시행령(미대조)",chk:"미확인"},
+ {id:"2025-실무-22",y:2025,s:"실무종합",n:22,topic:"총포화약법 소지 결격사유",q:"20세 미만, 정신질환 전문의 인정, 금고 이상 실형 5년, 파산선고 미복권 — 결격사유가 아닌 것.",ans:"④",jd:["① O","② O","③ O","④ X 파산은 결격사유 아님"],trap:"T8 추가형",ai:"파산은 재산 문제, 총포는 안전 문제. 논리로.",src:"총포화약법 §13(미대조)",chk:"미확인"},
+ {id:"2025-실무-23",y:2025,s:"실무종합",n:23,topic:"성폭력처벌법 신상정보 등록",q:"확정 30일 내 제출, 변경 20일, 범죄경력자료 송달, 1년마다 사진 촬영 — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 정답표 기준 — 촬영 주기·대상 표현 대조 필요 [미확인]"],trap:"T2",ai:"등록 숫자: 30일·20일·1년·등록기간 10/15/20/30년.",src:"성폭력처벌법 §43(미대조)",chk:"미확인"},
+ {id:"2025-실무-24",y:2025,s:"실무종합",n:24,topic:"스토킹 긴급응급조치 — 사후승인 신청 시점",q:"직권 긴급응급조치, 「48시간 이내」 사후승인 신청?, 불승인 시 즉시 취소, 주거 이전 시 변경 신청 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 사경은 「지체 없이」 검사에게 신청, 검사가 48시간 이내 판사에게 청구","③ O","④ O"],trap:"T2 주체·시한 바꾸기",ai:"48시간은 검사의 청구 기한. 사경은 지체 없이.",src:"스토킹처벌법 §4·§5(미대조)",chk:"미확인"},
+ {id:"2025-실무-25",y:2025,s:"실무종합",n:25,topic:"불송치 결정 — 각하·송치 취소",q:"동일사건 재수사 무의미 시 각하, 각하 시 무고 판단?, 보완수사 후 불송치 시 송치 취소, 사실증명 7일? — 옳은 것 조합.",ans:"② (㉠㉢)",jd:["㉠ O","㉡ X 무고 판단은 혐의없음 결정 시","㉢ O","㉣ X 「지체 없이」 발급"],trap:"T6·T2",ai:"각하 vs 혐의없음: 무고 판단은 혐의없음.",src:"수사준칙 · 경찰수사규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-26",y:2025,s:"실무종합",n:26,topic:"압수물 처리 — 유치인 임치금품",q:"불송치 전 처분 노력, 환부 영수증, 폐기 조서·사진, 압수금품과 유치인 임치금품을 같은 보관담당자가? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 유치인 임치금품은 유치인보호관이 별도 보관 [미확인]"],trap:"T1",ai:"압수금품(수사)과 임치금품(유치)은 관리 주체가 다르다.",src:"경찰수사규칙 · 범죄수사규칙 · 유치호송규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-27",y:2025,s:"실무종합",n:27,topic:"입건 전 조사 — 임의 원칙·통지 예외",q:"별도 수리 불요?, 임의 원칙·대물 강제 최소, 6개월 연장 불가?, 2차 피해 우려 시 불통지 — 옳은 것 조합.",ans:"③ (㉡㉣)",jd:["㉠ X","㉡ O","㉢ X 연장 가능","㉣ O"],trap:"T4·T8",ai:"입건 전 조사 6개월(보안 12개월)은 「원칙」, 연장 가능.",src:"경찰수사규칙 §19 · 입건 전 조사 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-28",y:2025,s:"실무종합",n:28,topic:"범죄수사규칙 기피·회피 — 신청서 제출처",q:"3일 내 재지정·감사부서 통보, 7일 내 공정수사위, 기피신청서를 「수사부서장」에게?, 회피 허가 후 3일 내 재지정 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 기피신청서는 「감사부서의 장」에게 제출","④ O"],trap:"T1",ai:"기피는 담당 부서를 건너뛰어 감사부서로. 취지가 곧 답.",src:"범죄수사규칙 §8~§10(미대조)",chk:"미확인"},
+ {id:"2025-실무-29",y:2025,s:"실무종합",n:29,topic:"19세미만피해자 영상녹화 — 신뢰관계인 진정성립 위헌",q:"영상녹화·보존 의무, 신뢰관계인 진술로 성립 진정 인정 시 증거?, 봉인·서명, 진행경과 기록 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 헌재 위헌(2021) 후 개정: 신뢰관계인 진술만으로 증거능력 부여 불가","③ O","④ O"],trap:"T5 위헌 결정 반영",ai:"위헌 결정 후 바뀐 조문은 반드시 나온다. 개정 전 문장을 그대로 두면 답.",src:"성폭력처벌법 §30·§30의2(미대조)",chk:"미확인"},
+ {id:"2025-실무-30",y:2025,s:"실무종합",n:30,topic:"범죄신고자 신변안전조치 — 구두 요청 후 서면",q:"검사 요청 시 즉시 조치, 신청권자, 구두·유선 요청 후 서면 불요?, 재판장 구두 요청·조서 기재 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 구두 요청 후 지체 없이 서면 제출","④ O"],trap:"T8",ai:"긴급 구두 → 사후 서면. 행정의 기본 패턴.",src:"특정범죄신고자법 §13 · 시행령(미대조)",chk:"미확인"},
+ {id:"2025-실무-31",y:2025,s:"실무종합",n:31,topic:"마약류 — 나비약(펜터민)",q:"나비 모양 식욕억제제 성분, 중추신경 흥분, §2 3호 라목 향정.",ans:"③ 펜터민",jd:["① X 옥시코돈=마약","② X 코데인=마약","③ O","④ X 해시시=대마"],trap:"T6",ai:"마약(양귀비 계열)·향정(합성)·대마 3분류. 펜터민·졸피뎀·프로포폴은 향정.",src:"마약류관리법 §2",chk:"미확인"},
+ {id:"2025-실무-32",y:2025,s:"실무종합",n:32,topic:"피해자 보호 규칙 — 정보 제공 시점",q:"특별 배려 사건 피해자보호관 인계, 「접수한 때에 한하여」 정보 제공?, 신뢰관계인 참여 고지, 분리 조사 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 접수 때뿐 아니라 수사 과정 전반에서 제공","③ O","④ O"],trap:"T3 시점 한정",ai:"「~한 때에 한하여」로 범위를 좁힌 지문.",src:"피해자 보호 및 지원에 관한 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-33",y:2025,s:"실무종합",n:33,topic:"다중범죄 정책적 해결법 — 선수승화법",q:"불만집단 정보활동 강화로 사전에 요인 해소하는 방법.",ans:"① 선수승화법",jd:["① O","② 경쟁행위법=대립집단 유도","③ 지연정화법=시간 끌어 냉각","④ 전이법=관심 돌리기"],trap:"T6",ai:"4가지: 선수승화·전이·지연정화·경쟁행위.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-34",y:2025,s:"실무종합",n:34,topic:"물리력 규칙 — 경찰봉 급소 가격의 한계",q:"소극적 저항 밀기·당기기, 폭력적 저항 찌르기·가격(중요부위 회피), 도주자에 급소 가격?, 중위험 사용보고 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 경찰봉으로 급소를 가격하는 「고위험 물리력」은 치명적 공격 대상자에게만. 단순 도주에는 불가","④ O"],trap:"T3 대상 확대",ai:"물리력 5단계(순응·소극·적극·폭력·치명)와 대응 5단계. 급소 가격=고위험=치명적 공격에만.",prac:"교통단속 현장의 도주 차량·도주자에게 경찰봉 급소 가격은 금지. 총기·고위험 물리력의 요건은 「생명·신체 위험」.",src:"경찰 물리력 행사의 기준과 방법에 관한 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-35",y:2025,s:"실무종합",n:35,topic:"비상근무 면제 대상",q:"육아시간 사용자, 임신부, 정년 5년 미만?, 건강상 사유 — 면제 대상이 아닌 것.",ans:"③",jd:["① O","② O","③ X — 정년 잔여기간은 면제 사유 아님","④ O"],trap:"T8 추가형",ai:"면제는 「돌봄·건강」 사유. 나이는 사유가 아니다.",src:"경찰 비상업무 규칙(미대조)",chk:"미확인"},
+ {id:"2025-실무-36",y:2025,s:"실무종합",n:36,tr:true,topic:"음주운전 방지장치 조건부 면허 — 취소·정지 사유",q:"미등록 운전, 미설치·기준 미달 장치 운전, 운행기록 미제출·검사 미수검?, 효용 저하 장치 운전 — 취소·정지 사유가 아닌 것.",ans:"③",jd:["① O §93①","② O","③ X — 운행기록 미제출·검사 미수검은 취소·정지 사유가 아님(별도 제재)","④ O"],trap:"T8 추가형 · 2024.10 신설",ai:"2024.10.25 시행 신제도. 면허 제재 사유(§93)와 장치 관리 의무(§50의3)를 구별한다.",prac:"방지장치 조건부 면허 대상자(5년 내 재범)는 등록된 차만 운전 가능. 단속 시 면허증 「조건」 확인 + 장치 등록 여부 조회. T-Book 음주 편.",src:"도로교통법 §50의3·§93(미대조)",chk:"미확인",go:{g:"docs",p:"drunk"}},
+ {id:"2025-실무-37",y:2025,s:"실무종합",n:37,tr:true,topic:"65세 이상 운전자 — 교육·갱신·적성검사",q:"65세 권장교육(1년 내 미수강자), 75세 의무교육을 「면허 받으려는 사람 시험 전」?, 75세 최초 갱신 3년, 70세 2종 정기적성검사 — 가장 적절하지 않은 것.",ans:"②",jd:["① O §73③","② X — 75세 이상 의무교육(§73④)은 「갱신」 시. 시험 응시 전 교육이 아님","③ O §87①","④ O §87②"],trap:"T1 시점 바꾸기",ai:"고령 운전자 숫자: 65 권장 / 70 정기적성(2종) / 75 갱신주기 3년+의무교육.",prac:"고령 운전자 단속·사고 시 면허 갱신일·적성검사 이력 확인. 75세 이상 갱신 3년 주기 미갱신 = 무면허가 아니라 「갱신 미필」(§93 정지 사유).",src:"도로교통법 §73·§87 · 시행규칙 §46의3(미대조)",chk:"미확인",go:{g:"ref",p:"laws",q:"적성검사"}},
+ {id:"2025-실무-38",y:2025,s:"실무종합",n:38,topic:"정보보고서 판단 용어 순서",q:"우려·전망·예상·판단을 가능성 낮은 순으로.",ans:"① 우려→전망→예상→판단",jd:["① O"],trap:"순서",ai:"우·전·예·판.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-39",y:2025,s:"실무종합",n:39,topic:"안보경찰 — 사전·예방적",q:"1차 목표 국가안보, 사후·진압적?, 법적 근거, 비공개·비노출 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 사전·예방적 성격","③ O","④ O"],trap:"T5 반대",ai:"안보경찰=예방·비공개.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-실무-40",y:2025,s:"실무종합",n:40,topic:"출입국관리법 출국금지 — 영장 발부자 기간",q:"연장 요청 3일 전, 범죄수사 1개월, 사유 소멸 시 즉시 해제, 기소중지+영장 발부자 「3개월」? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O §4②","③ O","④ X — 영장 발부자는 「영장 유효기간 이내」. 3개월은 소재불명 기소중지자"],trap:"T2",ai:"출국금지 기간표: 일반 6개월 / 수사 1개월 / 소재불명 기소중지 3개월 / 영장 발부 = 영장 유효기간.",src:"출입국관리법 §4(미대조)",chk:"미확인"}
+,
+ {id:"2025-형법-01",y:2025,s:"형법",n:1,tr:true,topic:"죄형법정주의 — 도로 밖 무면허운전",q:"게시글 방치를 「소지」로 해석, 전화 진찰 처방전, 편지 전달 통신매체이용음란, 도로 아닌 곳 무면허운전 처벌 — 옳은 것 조합.",ans:"③ (㉡㉢)",jd:["㉠ X 방치를 소지로 보는 것은 유추","㉡ O","㉢ O 편지는 통신매체 아님","㉣ X — 도로 아닌 곳의 무면허운전은 처벌 대상 아님(유추 위반)"],trap:"T5",ai:"무면허운전 처벌은 「도로」에서만(§43). 음주운전(§44)은 도로 밖도 처벌. 두 조문의 차이가 교통 실무의 기본.",prac:"주차장·사유지 무면허=처벌 불가, 음주=처벌. 사고 장소가 「도로」인지 판단이 먼저.",src:"판례(번호 미대조) · 도로교통법 §2·§43·§44",chk:"미확인",go:{g:"docs",p:"unlicense"}},
+ {id:"2025-형법-02",y:2025,s:"형법",n:2,topic:"범죄의 종류 — 강제추행은 자수범 아님",q:"공문서부정행사 추상적 위험범, 중손괴 구체적 위험범, 강제추행 자수범?, 공무집행방해 추상적 위험범 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 강제추행은 자수범 아님, 간접정범 가능","④ O"],trap:"T5",ai:"자수범은 위증·도주 등 극소수.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-03",y:2025,s:"형법",n:3,topic:"부작위범 — 고지의무의 한계",q:"부작위 공동정범 요건, 포털 음란만화 삭제 의무, 연구비 공동계좌 편취, 아파트 전매 시 대표이사 유죄판결 고지의무? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 소유권 취득에 영향 없는 사실은 고지의무 없음"],trap:"T5",ai:"고지의무는 「거래 결정에 영향」 기준.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-04",y:2025,s:"형법",n:4,topic:"결과적 가중범 — 강도살인과 방화치사",q:"강취 후 살해 목적 방화 소사, 미수 처벌 범위, 감금 중 탈출 사망, 약물 의식불명 상해 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 강도살인죄와 현주건조물방화치사죄 상상적 경합","② O","③ O 감금치사","④ O"],trap:"T5",ai:"방화치사는 별도 성립.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-05",y:2025,s:"형법",n:5,tr:true,topic:"인과관계 — 시동열쇠 방치와 아이 운전",q:"휴즈콕크 제거 가스폭발, 무등화 주차와 오토바이 사고, 조정채무 불이행, 11세 아이 조수석·시동열쇠 방치 후 사고 — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 상당인과관계 인정(예견 가능)"],trap:"T5",ai:"아이+시동열쇠+기어 1단 = 예견 가능한 위험.",prac:"주차 시 시동 끄고 열쇠 뽑기(§49①6)는 과태료 사안이면서 사고 시 과실의 근거. 무등화 주차(②)는 인과관계가 별도 입증 필요.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-06",y:2025,s:"형법",n:6,topic:"고의의 인식대상 — 객관적 처벌조건",q:"촉탁·승낙 사실, 사전수뢰의 공무원이 된 사실, 위험한 물건 휴대, 재물의 타인성 — 고의 대상이 아닌 것.",ans:"②",jd:["① O 고의 대상","② X — 객관적 처벌조건, 고의 불요","③ O","④ O"],trap:"T6",ai:"객관적 처벌조건(사전수뢰 공무원 취임·파산범죄 파산선고)은 고의 밖.",src:"교과서 정설",chk:"미확인"},
+ {id:"2025-형법-07",y:2025,s:"형법",n:7,topic:"사실의 착오 — 두 학설이 갈리는 사례",q:"몽둥이 빗나가 업힌 아이 사망, 독약을 개가 마심, 지갑 소유자 오인, 돌이 동생에게 — 구체적·법정적 부합설 결론이 다른 것.",ans:"② (㉠㉣)",jd:["㉠ 방법의 착오·동일 구성요건 → 다름","㉡ 사람↔개(구성요건 다름) → 같음","㉢ 객체의 착오 → 같음","㉣ 방법의 착오·동일 구성요건 → 다름"],trap:"T6",ai:"두 학설이 갈리는 곳은 「구체적 사실의 착오 중 방법의 착오」뿐.",src:"학설",chk:"미확인"},
+ {id:"2025-형법-08",y:2025,s:"형법",n:8,topic:"승낙·양해 — 식재 승낙받은 수목",q:"전 소유자 승낙 식재 수목 절단, 임시보호명령 위반과 피해자 승낙, 소유권 분쟁 중 침입, 공사 승낙 철회 후 손괴 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 승낙받아 식재한 수목은 식재자 소유(민법 §256 단서) → 자기 물건, 손괴 불성립","② O","③ O","④ O"],trap:"T5",ai:"수목 소유권=식재자(권원 있으면).",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-09",y:2025,s:"형법",n:9,topic:"정당행위 — 법익균형의 판단 측면",q:"긴급성·보충성은 고려요소, 동물권 도계 업무방해, 법익균형은 동기 측면?, 보충성 의미 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 법익균형은 결과적 측면","④ O"],trap:"T6",ai:"정당행위 5요건: 동기·목적(주관), 수단 상당성, 법익균형(결과), 긴급성, 보충성.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-10",y:2025,s:"형법",n:10,topic:"원인에 있어서 자유로운 행위 — 학설",q:"동시존재 원칙 견해의 착수시기, 불가분적 연관설의 착수시기, 간접정범 유사설과 죄형법정주의, §10③ 과실 포함 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 간접정범 유사설은 구성요건 정형성을 무시한다는 비판을 받음","④ O"],trap:"T5 평가 반전",ai:"학설–비판 짝.",src:"학설",chk:"미확인"},
+ {id:"2025-형법-11",y:2025,s:"형법",n:11,topic:"위전착 — 법효과제한책임설에 대한 비판",q:"엄격책임설, 회피 가능 과실 시 법효과제한설 결론, 엄격책임설의 상해죄 처리, 법효과제한설은 교사범 처벌 불가 비판? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O 과실치상 처벌 가능이나 「처벌되지 아니한다」? [미확인]","③ O","④ X — 법효과제한설은 고의불법 인정 → 교사범 성립 가능. 그 비판은 구성요건착오 유추적용설에"],trap:"T6",ai:"비판 짝 바꾸기.",src:"학설",chk:"미확인"},
+ {id:"2025-형법-12",y:2025,s:"형법",n:12,topic:"실행의 착수 — 유사강간",q:"유사강간 착수 시점, 캠코더 탐색만, 허위채권 압류신청, 화장실 칸 밑 휴대전화 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 폭행·협박 개시 시 착수(항거불능 결과 불요)","② O","③ O","④ O"],trap:"T5",ai:"성범죄 착수=폭행·협박 개시.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-13",y:2025,s:"형법",n:13,topic:"중지미수 — 자의성",q:"발각 두려움에 차용 포기, 합동강간 중 사정 듣고 중단, 방화 후 겁나서 소화, 공범 침입 알려 체포 — 가장 적절하지 않은 것.",ans:"③",jd:["① O 자의성 없음","② O","③ X — 겁이 나서 끈 것은 자의성 부정","④ O"],trap:"T5",ai:"「겁·두려움」은 자의 아님, 「가책·후회」는 자의.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-14",y:2025,s:"형법",n:14,topic:"가담형태 — 대향범 법리의 한계",q:"단일정범체계?, 집단범 동일 형?, 필요적 공범 전원 성립?, 대향범 법리와 단독실행 형식 — 가장 적절한 것.",ans:"④",jd:["① X 정범·공범 구별체계","② X","③ X","④ O"],trap:"T5 3연타",ai:"2026 형법 15④와 같은 판례.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-15",y:2025,s:"형법",n:15,topic:"공동정범 — 이탈·동시범·합동범",q:"공모 이탈의 명시 요부, 성수대교 공동책임, 상해 동시범, 가담 전 행위 책임, 합동범 공모 정형 — 옳은 것 조합.",ans:"③ (㉢㉤)",jd:["㉠ X 이탈 표시는 묵시적 가능","㉡ X 「원인이 되지 않았더라도」 X","㉢ O","㉣ X 가담 전 행위는 책임 없음","㉤ O"],trap:"T5",ai:"승계적 공동정범: 가담 이전 행위 불책임.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-16",y:2025,s:"형법",n:16,topic:"공범의 종속성 — 효과 없는 교사의 성격",q:"정범 성립 전제, 예비 방조 후 실행, 효과 없는 교사·실패한 교사가 종속성설에서 「당연규정」?, 극단종속형식 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 종속성설에서는 특별규정(예외). 당연규정으로 보는 것은 독립성설","④ O"],trap:"T6",ai:"종속성설=특별규정, 독립성설=당연규정.",src:"학설",chk:"미확인"},
+ {id:"2025-형법-17",y:2025,s:"형법",n:17,topic:"공범과 신분 — 신분자가 비신분자 교사",q:"모해목적 §33 단서, 업무상배임 비신분 공범, 신분자 교사 시 §31① 우선?, 허위공문서 간접정범 공모 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — §33 단서 적용, 신분 있는 교사범은 중한 형(모해위증교사)","④ O"],trap:"T5",ai:"모해위증교사 판례: 교사범이 정범보다 무겁게.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-18",y:2025,s:"형법",n:18,tr:true,topic:"죄수 — 위험운전치상·음주운전·무면허 죄수",q:"위험운전치사상과 음주운전 상상적 경합?, 위험운전치상과 업무상과실재물손괴 상상적 경합, 무면허 날짜 기준, 같은 날 반복 무면허 실체적 경합 — 옳은 것 조합.",ans:"④ (㉡㉣)",jd:["㉠ X — 실체적 경합","㉡ O","㉢ X — 동일 기회 계속 운전은 1개 행위","㉣ O"],trap:"T6 경합 짝",ai:"위험운전치상(특가법)과 음주운전(도교법)은 보호법익이 달라 실체적 경합. 무면허는 「운전한 날」 기준이되 동일 기회 연속은 하나.",prac:"음주 사고 입건 시 죄명 두 개(특가법 위험운전치상 + 도교법 음주운전)를 실체적 경합으로. 재물손괴 동반 시 업무상과실재물손괴는 위험운전치상과 상상적 경합.",src:"판례(번호 미대조)",chk:"미확인",go:{g:"docs",p:"drunk"}},
+ {id:"2025-형법-19",y:2025,s:"형법",n:19,topic:"경합범 — 재심판결과 후단 경합",q:"중한 단기 하한, 판결확정 전 의미, 재심대상판결 확정 후 범한 후행범죄와 후단 경합?, 별개 절차 확정 시 형평 고려 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 후단 경합범 관계 성립 안 함","④ O"],trap:"T5",ai:"재심판결은 「판결확정」의 기준이 될 수 없다.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-20",y:2025,s:"형법",n:20,topic:"몰수·추징 — 휴대전화와 동영상",q:"미송금 수표 몰수?, 웹사이트 매각 대가 추징?, 도박 참가 수익 몰수?, 휴대전화 대신 동영상만 몰수 — 가장 적절한 것.",ans:"④",jd:["① X 장래 범행 물건 몰수 불가","② X 물건 아님","③ X 개설 수익 아님","④ O"],trap:"T5 3연타",ai:"전자기록도 「물건」으로 몰수 가능.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-21",y:2025,s:"형법",n:21,topic:"살인 — 분만의 시기",q:"조산원 입원 시점을 분만 시기로?, 살인예비 요건, 어린 자식 익사 권유, 사체은닉 불성립 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 분만 시기는 규칙적 진통 시. 입원 시점 아님","② O","③ O 살인죄","④ O"],trap:"T5",ai:"사람의 시기=진통설(판례).",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-22",y:2025,s:"형법",n:22,topic:"상해·폭행 — 휴대·음모 절단",q:"팔 끌기 폭행?, 위험한 물건 「휴대」에 물리적 부착 필요?, 상해치사 포괄, 음모 절단 상해?, 차로 밀기 폭행 — 옳지 않은 것 조합.",ans:"③ (㉡㉣)",jd:["㉠ O","㉡ X 휴대는 부착 불요","㉢ O","㉣ X 음모 절단은 상해 아님","㉤ O"],trap:"T5",ai:"휴대=사실상 지배·즉시 사용 가능.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-23",y:2025,s:"형법",n:23,topic:"생명·신체 — 학대의 정도",q:"업무상동의낙태 주체, 부동의낙태 주체, 영아유기 감경?, 학대는 유기에 준할 정도 — 가장 적절한 것.",ans:"④",jd:["① X [미확인]","② X 주체 될 수 있음","③ X 영아유기 조항은 2023 삭제","④ O"],trap:"개정 반영",ai:"2023.8 형법 개정: 영아살해·영아유기 삭제.",src:"형법 §270~§273 · 판례(미대조)",chk:"미확인"},
+ {id:"2025-형법-24",y:2025,s:"형법",n:24,topic:"체포·감금 — 엘리베이터 팔 잡기",q:"정신병자 객체, 엘리베이터 팔 잡고 끌기 체포 기수?, 감금 수단 무제한, 부랑인 시설 시정 정당행위 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 일시적 구속은 체포 미수","③ O","④ O"],trap:"T5",ai:"2026 형법 23①과 같은 판례(체포 미수).",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-25",y:2025,s:"형법",n:25,tr:true,topic:"강요 — 주차 방해",q:"대문 앞 주차로 차량 출입 방해가 강요?, 사직 권유, 공무원의 이익 요구, 환경단체 사실확인서 징구 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 유형력 없고 차량 정상 사용 가능 → 강요죄 불성립","② O","③ O","④ O"],trap:"T5",ai:"강요=폭행·협박으로 의무 없는 일. 주차 방해는 일반교통방해·업무방해 검토는 별개.",prac:"주차 시비 신고: 강요죄는 어렵고, 도로면 여부에 따라 주정차 위반·일반교통방해(§185 육로) 검토.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-26",y:2025,s:"형법",n:26,topic:"강제추행 — 피해자 인식 없는 추행",q:"강제추행 폭행·협박 정도, 뒤에서 소변 본 경우 피해자 미인식 시 불성립?, 주거침입강간 신분범, 폭행·간음 선후 — 가장 적절하지 않은 것.",ans:"②",jd:["① O 2023 전합","② X — 인식 없어도 강제추행 성립","③ O","④ O"],trap:"T5",ai:"2023 전합: 강제추행 폭행·협박은 항거곤란 불요.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-27",y:2025,s:"형법",n:27,topic:"명예 — 「야비한 사람」",q:"이혼자 당산제 참석 발언, 회의 소극 답변, §310 공익성, 「정말 야비한 사람」 모욕? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 모욕죄 불성립(경미한 추상적 표현)"],trap:"T5",ai:"최신 모욕 판례는 부정 흐름.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-28",y:2025,s:"형법",n:28,topic:"절도 — 불법영득의사",q:"불법영득의사 명문?, 남의 지갑 「내 것」 교부받음 절취?, 추정적 승낙 사정과 불법영득, 특가법 「이들 죄」 — 가장 적절한 것.",ans:"③",jd:["① X 명문 없음","② X 사기","③ O","④ X 동일 범죄 불요"],trap:"T5 3연타",ai:"「이들 죄」=같은 호의 죄.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-29",y:2025,s:"형법",n:29,topic:"사기 — 소송비용액확정신청",q:"침해행정 면탈, 변호사비용 허위 기재만으로 기망?, 편취액 계산, 조정에서의 위험 — 가장 적절한 것.",ans:"②",jd:["① X 사기 아님","② O 소명자료 조작 없으면 기망 부족","③ X 전액","④ X"],trap:"T5 3연타",ai:"소송사기 인정은 엄격.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-30",y:2025,s:"형법",n:30,topic:"횡령 — 채권양도 후 수령 보증금·불가벌적 사후행위",q:"채권양도 후 통지 없이 받은 보증금 사용, 위탁관계 범위, 횡령금 분배와 뇌물, 근저당 후 매각 — 가장 적절한 것.",ans:"④",jd:["① X 2022 전합: 횡령 불성립","② X 보호가치 있는 신임 한정","③ X","④ O 불가벌적 사후행위"],trap:"T5 전합",ai:"채권양도인은 「타인의 재물 보관자」 아님(2022 전합).",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-31",y:2025,s:"형법",n:31,topic:"배임 — 타인의 사무 처리자",q:"통상 계약관계, 지입회사 운영자, 손해 판단 관점, 예금 재예치, 등록 동산 매도인 — 옳은 것 개수.",ans:"② 2개",jd:["㉠ O","㉡ O [미확인]","㉢ X 경제적 관점","㉣ X","㉤ X 등록 동산 매도인은 타인 사무 처리자 아님(전합)"],trap:"T5",ai:"2020 전합 이후 「채무자·매도인은 타인의 사무 처리자 아님」이 원칙.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-32",y:2025,s:"형법",n:32,tr:true,topic:"손괴 — 차량 앞뒤 구조물",q:"타인 토지 건물 신축, 차량 앞뒤 콘크리트 구조물, 도로 낙서, 광고판 창고 이동 — 가장 적절한 것.",ans:"②",jd:["① X","② O 효용 침해","③ X [미확인]","④ X 광고판 이동도 손괴"],trap:"T5",ai:"손괴=물리적 훼손+효용 침해(은닉·이동 포함).",prac:"차량을 못 움직이게 막는 행위=손괴. 견인·이동주차 분쟁 시 검토.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-33",y:2025,s:"형법",n:33,topic:"권리행사방해 — 비소유자의 가담",q:"비소유자의 정범 가능?, 권리자별 상상적 경합, 위험범, 대리인의 법인 물건 취거 — 가장 적절하지 않은 것.",ans:"①",jd:["① X 정답표 기준 [미확인 — 비소유자는 공범이 될 수 있으나 「정범」 표현 대조 필요]","② O","③ O","④ O"],trap:"T5",ai:"검수 필요.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-34",y:2025,s:"형법",n:34,topic:"범죄단체 — 사기와의 죄수",q:"단체 정의, 실행 여부 무관, 범죄단체 활동과 사기 법조경합?, 수괴 복수 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 실체적 경합","④ O"],trap:"T6",ai:"보이스피싱 조직 판례: 가입·활동죄와 사기죄 실체적 경합.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-35",y:2025,s:"형법",n:35,tr:true,topic:"일반교통방해 — 집회 참가자의 책임 범위",q:"집회의 교통방해, 육로 정의, 계속범과 순차 공모, 직접 행위·공모 없어도 책임? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 직접 행위나 공모공동정범 아니면 책임 없음"],trap:"T5",ai:"집회 교통방해는 「개별 참가자의 행위」로 본다.",prac:"집회 교통관리 현장 채증은 개인별 행위(차로 점거·차단)를 특정해야 입건이 된다.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-36",y:2025,s:"형법",n:36,topic:"문서죄 — 이미지 파일과 문서",q:"법인 전산기록의 타인성, 스캔 후 볼펜 변조, 이미지 파일의 문서성, 스캔 전송 화면 행사 — 옳은 것 개수.",ans:"② 2개",jd:["㉠ X 타인의 기록 해당","㉡ O","㉢ X 이미지 파일은 문서 아님","㉣ O"],trap:"T5",ai:"이미지 파일=문서 아님, 그러나 위조문서 이미지를 보게 하면 행사.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-37",y:2025,s:"형법",n:37,topic:"직권남용 — 결과 발생 요건",q:"직권남용 결과 요건, 권리의 범위, 사인 상대 직권남용, 다른 공무원에 직무상 전달 — 가장 적절한 것.",ans:"①",jd:["① O","② X 법령상 보호 이익 포함","③ X 사인 상대도 성립","④ X 직무상 전달은 누설 아님"],trap:"T5 3연타",ai:"직권남용=결과범.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-38",y:2025,s:"형법",n:38,topic:"뇌물 — 부풀린 계약금 환수",q:"임용결격자 공무원성, 컨설팅 계좌 입금, 수의계약 부풀린 금액 환수가 뇌물?, 친분 교분 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 뇌물 아님(사기·횡령)","④ O"],trap:"T6",ai:"부풀린 대금 회수는 국가 재산 편취.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형법-39",y:2025,s:"형법",n:39,tr:true,topic:"공무집행방해 — 번호판 반사 스프레이·형집행장",q:"번호판 반사 제품 운행이 위계공무집행방해?, 시청 공무원 제지, 형집행장 미고지 구인 저항, 미필적 고의 — 가장 적절한 것.",ans:"④",jd:["① X 위계 아님","② X 방해 성립","③ X 위법 구인 → 불성립","④ O"],trap:"T5 3연타",ai:"단속카메라 회피 장치는 위계공무집행방해 아님(자동차관리법 등 별도).",prac:"번호판 반사·가림 장치는 위계공무집행방해로 입건 못 한다. 자동차관리법 §10(등록번호판 가림) 위반으로.",src:"판례(번호 미대조)",chk:"미확인",go:{g:"ref",p:"laws",q:"번호판"}},
+ {id:"2025-형법-40",y:2025,s:"형법",n:40,topic:"무고 — 자기무고 교사",q:"미필적 고의, 허위성 소극적 증명?, 피무고자 승낙, 자기무고 교사·방조 불처벌? — O/X 조합.",ans:"② (㉠O ㉡X ㉢O ㉣X)",jd:["㉠ O","㉡ X 적극적 증명 필요","㉢ O","㉣ X 자기무고 교사·방조는 처벌"],trap:"T5",ai:"자기무고 본인은 불벌, 남을 시키면 교사범.",src:"판례(번호 미대조)",chk:"미확인"}
+,
+ {id:"2025-형소-01",y:2025,s:"형사소송법",n:1,topic:"법원(法源)·적용범위 — 영사재판권 지역",q:"헌법의 법원성, 신법 적용 한계, 국회의원 보도자료 면책, 영사재판권 지역 부적용? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 영사재판권이 미치는 지역에도 적용"],trap:"T5",ai:"형소법 적용 범위=재판권 미치는 곳.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-02",y:2025,s:"형사소송법",n:2,topic:"관할 — 합의부의 재배당 불가",q:"관할권 없으면 공소기각 결정?, 합의부 사건에 단독 사건 공소장변경 시 재배당?, 법률 기준 개별 결정?, 본원·지원 토지관할 — 가장 적절한 것.",ans:"②",jd:["① X 관할위반 판결","② O 합의부가 실체 심판","③ X","④ X 토지관할 분배 해당"],trap:"T5 3연타",ai:"관할위반=판결.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-03",y:2025,s:"형사소송법",n:3,topic:"기피 — 변론 종결 후 기피신청",q:"변론 종결 후 기피에 정지 없이 선고, 약식 판사의 1심 관여, 기피 사유, 기피 재판 주체 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 소송지연 목적 명백, 정지 없이 선고 정당","② O","③ O","④ O"],trap:"T5",ai:"기피=지연 도구 방지.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-04",y:2025,s:"형사소송법",n:4,topic:"피고인 — 합병과 양벌책임",q:"피고인 개념, 합병 시 승계?, 청산종결 후 당사자능력, 법인 대표 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 승계 안 됨","③ O","④ O"],trap:"T5",ai:"2026 형소 5③과 동일.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-05",y:2025,s:"형사소송법",n:5,topic:"무죄추정 — 국민참여재판 대상 한정",q:"형식재판 후 추정 유지, 공정위 공표, 죄명 표시, 합의부 사건만 참여재판 → 무죄추정 위반? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 위반 아님"],trap:"T5",ai:"제도 대상 한정은 유죄 전제 불이익 아님.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-형소-06",y:2025,s:"형사소송법",n:6,topic:"변호인 — 접견 시간·횟수",q:"영장심문 국선 효력, 비변호사 변호인 허가, 변호인 접견 시간·횟수 제한?, 집행유예 취소 절차 국선 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 변호인 접견은 시간·횟수 제한 없음","④ O"],trap:"T5",ai:"변호인 접견=무제한, 일반 접견=제한.",src:"형집행법 §84(미대조)",chk:"미확인"},
+ {id:"2025-형소-07",y:2025,s:"형사소송법",n:7,topic:"소송조건 — 직권조사",q:"친고죄 고소 존부 직권조사, 소송조건 정의, 변경된 공소사실 법정형 기준 시효, 처벌불원 미주장 시 직권조사 불요? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 직권조사 필요"],trap:"T5",ai:"2026 형소 6④와 동일 판례.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-08",y:2025,s:"형사소송법",n:8,topic:"검사·사경 — 영장심의위 의견 개진",q:"영장심의 신청권과 의견 개진권, 등본 송부·시정조치, 송치요구, 징계요구 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 의견 개진권도 인정(§221의5)","② O","③ O","④ O"],trap:"T8",ai:"영장심의위: 신청+의견 개진.",src:"형소법 §221의5",chk:"미확인"},
+ {id:"2025-형소-09",y:2025,s:"형사소송법",n:9,topic:"수사 단서 — 자수·소지품검사",q:"고발 범인 지정 불요, 변사자 검시 영장 불요, 축소 신고 자수?, 일반소지품 검사 규정 없음 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X 자수 불성립","④ O"],trap:"T5",ai:"경직법 §3③은 흉기 조사만.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-10",y:2025,s:"형사소송법",n:10,topic:"처벌불원 — 성년후견인 대리",q:"상속인 대리 불가, 고소장 반환 후 재고소, 피의자 측에 대리권 수여, 성년후견인 대리(소송행위 포함 시 가능?) — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 2023 전합: 성년후견인은 처벌불원 의사 대리 불가(예외 없음)"],trap:"T3 없는 예외",ai:"전합 결론+없는 단서.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-11",y:2025,s:"형사소송법",n:11,tr:true,topic:"음주 사고 임의동행 사례 — 6시간 규정·보호실",q:"사고 후 만취 피의자 임의동행 사례: 임의동행 적법 요건, 6시간 초과 시 불법구금?, 임의제출 임의성 불문 위법?, 동의 있으면 보호실 유치 적법? — 가장 적절한 것.",ans:"①",jd:["① O 자발적 의사 요건","② X — 6시간은 불심검문 동행(경직법 §3⑥). 수사상 임의동행에는 적용 안 됨","③ X 임의성 심사","④ X 요건 없는 보호실 유치는 동의 있어도 위법"],trap:"T10 조문 바꾸기",ai:"6시간 제한은 경직법 불심검문 동행에만. 수사상 임의동행은 「언제든 퇴거 가능」이 요건.",prac:"음주 사고 피의자 동행: 동의 확인·퇴거 자유 고지 기록. 보호실 유치는 §4 요건(위해 우려)이 있어야, 동의로 대체 불가.",src:"판례(번호 미대조) · 경직법 §3·§4",chk:"미확인",go:{g:"docs",p:"drunk"}},
+ {id:"2025-형소-12",y:2025,s:"형사소송법",n:12,topic:"피의자신문 — 수갑 해제 요구와 변호인 퇴실",q:"출석요구 협의, 구인, 수갑 해제 요구 계속 시 퇴실?, 심야조사 시간 배분 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 정당한 요구, 퇴실 불가","④ O"],trap:"T5",ai:"보호장비 해제 요구는 변호인의 정당한 권리.",src:"판례(번호 미대조) · 수사준칙",chk:"미확인"},
+ {id:"2025-형소-13",y:2025,s:"형사소송법",n:13,topic:"영장체포 — 통지 대상",q:"체포 필요 없으면 기각, 발부 거부 시 기재, 법정 통지 대상 없을 때 「피의자 지정인」 통지?, 석방 통보 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X 정답표 기준 [미확인]","④ O"],trap:"T1",ai:"검수 필요.",src:"형소법 §200의2·§200의6·§87",chk:"미확인"},
+ {id:"2025-형소-14",y:2025,s:"형사소송법",n:14,topic:"현행범 체포 — 바지선 필로폰",q:"인도 시 고지, 바지선 수색 후 필로폰 발견 체포 위법?, 재량, 도망 염려 판단 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 적법","③ O","④ O"],trap:"T5",ai:"제보 후 수색·발견은 범행 직후.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-15",y:2025,s:"형사소송법",n:15,topic:"구속 — 구속기간 계산",q:"법적 평가만 다른 재구속 위법, 구속기간 계산 사례, 중요 증거 발견 재구속, 적부심 석방자 재구속 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 1.1 체포 기산, 영장청구 접수~반환 2일 불산입 → 1.12 24:00까지(16:00 아님)","③ O","④ O"],trap:"T2 계산",ai:"구속기간은 「일」 단위(시각 아님). 접수일·반환일은 불산입.",src:"형소법 §201의2⑦·§203의2",chk:"미확인"},
+ {id:"2025-형소-16",y:2025,s:"형사소송법",n:16,topic:"전자정보 압수수색 사례 — 적법하지 않은 조치 개수",q:"노트북 봉인 반출, 영장에 없는 휴대전화 압수, 변호인 미통지 포렌식, 별건 촬영물 발견 후 영장 — 적법하지 않은 것 개수.",ans:"③ 3개",jd:["㉠ 적법(이미징 불가 시 반출)","㉡ 위법 — 「압수할 물건」에 휴대전화 없음","㉢ 위법 — 변호인 참여 기회","㉣ 위법 — 참여권 위반 상태의 탐색"],trap:"사례",ai:"영장 「압수할 물건」 문언 + 참여권 두 축.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-17",y:2025,s:"형사소송법",n:17,topic:"유류물·임의제출 — 유류물의 관련성",q:"임의제출 고지 부재 시 증거능력, 압수목록 사후 교부, 압수조서 갈음, 유류물 압수도 관련성 제한? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 유류물 압수는 관련성 제한 부적용"],trap:"T5",ai:"유류물=점유 이탈, 임의제출 법리와 다름.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-18",y:2025,s:"형사소송법",n:18,topic:"참여권 — 증거은닉범 임의제출과 본범",q:"참여자 능력, 제3자 임의제출 시 피의자 참여, 증거은닉범 임의제출 시 본범 참여권?, 정보주체 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 본범에게 참여권 불인정","④ O"],trap:"T5",ai:"참여권은 「피압수자·소유관리자」 기준.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-19",y:2025,s:"형사소송법",n:19,tr:true,topic:"사진 촬영 — 과속카메라·체포현장",q:"사인 촬영 나체사진, 담장 밖 촬영, 과속단속카메라 사진 증거능력, 체포현장 콘돔 촬영 후 사후영장 없으면 증거 불가? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 체포현장 촬영은 영장 불요"],trap:"T5",ai:"촬영은 압수가 아니다(현장 보존).",prac:"과속단속카메라 사진은 증거능력 인정(③). 단속 현장 사진 촬영은 사후영장 불요 — 다만 「압수」로 가져오면 영장.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-20",y:2025,s:"형사소송법",n:20,topic:"통비법 — 자동녹음 재생은 청취 아님",q:"자동녹음 재생 청취?, 「악」「우당탕」 소리, 위장 경찰관 대화 녹음, 패킷감청 보관 승인 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 이미 녹음된 것을 재생해 듣는 것은 「청취」 아님","② O","③ O","④ O"],trap:"T5",ai:"청취=실시간.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-21",y:2025,s:"형사소송법",n:21,topic:"수사종결 — 이의신청 기한 없음",q:"송치·보완수사, 불송치 통지 7일·이의신청 30일?, 수사중지 7일·시정조치 30일, 즉결심판 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 이의신청 기한 없음","③ O","④ O"],trap:"T2 없는 기한",ai:"2026 형소 20㉤과 동일.",src:"형소법 §245의6·7",chk:"미확인"},
+ {id:"2025-형소-22",y:2025,s:"형사소송법",n:22,topic:"불기소 유형 — 동일사건 불기소",q:"동일사건 불기소 있음=공소권없음?, §310 위법성조각=죄가안됨, 증거 부족=혐의없음, 비고소권자 고소=각하 — 연결이 틀린 것.",ans:"①",jd:["① X — 각하 사유","② O","③ O","④ O"],trap:"T6",ai:"각하 사유 7가지 표.",src:"수사준칙 · 검찰사건사무규칙(미대조)",chk:"미확인"},
+ {id:"2025-형소-23",y:2025,s:"형사소송법",n:23,topic:"공소시효 — 국외 도피·게시글",q:"상상적 경합 시효 별개, 공소제기 후 국외 도피 시 §249② 정지?, 미수범 시효, 게시글 삭제 시 기산? — 가장 적절하지 않은 것(복수 정답).",ans:"②·④ (복수 정답)",jd:["① O","② X — 정지됨","③ O","④ X — 게시 시점부터"],trap:"T5",ai:"복수 정답 문항. ④는 2026 형법 3②와 같은 판례.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-24",y:2025,s:"형사소송법",n:24,topic:"공소장변경 — 변경요구는 재량",q:"동일성 한도 변경, 법원의 변경요구 의무?, 규범적 요소, 환송 후 변경 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 재량","③ O","④ O"],trap:"T4",ai:"공소장변경 요구=재량(판례).",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-25",y:2025,s:"형사소송법",n:25,topic:"증거개시 — 변호인 있는 피고인",q:"변호인 있는 피고인의 열람·등사 신청?, 거부 사유, 법원 명령 불복, 검사의 역개시 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 변호인 있으면 피고인은 열람만(§266의3①)","② O","③ O","④ O"],trap:"T3",ai:"§266의3 단서.",src:"형소법 §266의3",chk:"미확인"},
+ {id:"2025-형소-26",y:2025,s:"형사소송법",n:26,topic:"간이공판절차 — 동의 간주의 한계",q:"자백 시 결정, 취소, 증거조사 방법, 이의 있어도 동의 간주? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 이의 있으면 간주 안 됨(§318의3)"],trap:"T3",ai:"단서 지우기.",src:"형소법 §286의2·§318의3",chk:"미확인"},
+ {id:"2025-형소-27",y:2025,s:"형사소송법",n:27,topic:"공판절차 정지·갱신",q:"명백한 무죄 등 출정 없이 재판, 공소장변경 시 정지 「하여야」?, 판사 경질 갱신, 간이공판 취소 갱신 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 「할 수 있다」(§298④)","③ O","④ O"],trap:"T4",ai:"재량.",src:"형소법 §298·§301",chk:"미확인"},
+ {id:"2025-형소-28",y:2025,s:"형사소송법",n:28,topic:"국민참여재판",q:"배심원 수, 개시결정 항고?, 준비기일 배심원 참여?, 배제 결정 — 옳은 것 조합.",ans:"② (㉠㉣)",jd:["㉠ O","㉡ X 항고 불가","㉢ X 배심원 불참","㉣ O"],trap:"T5",ai:"9·7·5.",src:"국민참여재판법(미대조)",chk:"미확인"},
+ {id:"2025-형소-29",y:2025,s:"형사소송법",n:29,topic:"간접증거 — 중대범죄도 가능",q:"간접증거 유죄, 지문은 간접증거, 배임 고의 입증, 살인은 간접증거만으로 불가? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 가능"],trap:"T5",ai:"법정형과 증거 방법은 무관.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-30",y:2025,s:"형사소송법",n:30,topic:"자유심증 — 공판조서의 증명력",q:"공판조서 기재를 자유심증으로?, 감정 비기속, 상반 진술 취사, 확정판결 배척 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 공판조서는 절대적 증명력(§56), 자유심증 대상 아님","② O","③ O","④ O"],trap:"T5",ai:"2026 형소 35③과 같은 조문.",src:"형소법 §56",chk:"미확인"},
+ {id:"2025-형소-31",y:2025,s:"형사소송법",n:31,topic:"위법수집증거 — 선의의 예외 없음",q:"불법체포 참고인 조서, 참여 없는 증인신문조서 동의, 혼재 없는 매체 임의제출, §216③ 위반 사후영장으로 치유? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 선의의 예외이론 불채택, 치유 안 됨"],trap:"T10 외국 이론",ai:"미국 「선의의 예외」는 한국 판례에 없다.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-32",y:2025,s:"형사소송법",n:32,topic:"자백배제 — 인과관계 추정",q:"임의성 의심 사유와 자백 인과관계 추정?, 검사 증명책임, 항해일지 등 기계적 기재, 각서 유도 자백 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 인과관계 추정됨","② O","③ O","④ O"],trap:"T5",ai:"임의성 의심 사유 있으면 인과관계는 추정.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-33",y:2025,s:"형사소송법",n:33,topic:"특신상태 — §314 법리의 §316② 적용",q:"§313·§316① 특신상태 입증, 증명 정도, §314 법리 §316② 부적용?, §312④·§314 취지 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 적용됨","④ O"],trap:"T5",ai:"특신상태 법리는 조문 간 공통.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-34",y:2025,s:"형사소송법",n:34,topic:"조서 — 항소심 증인 사전 소환 조서",q:"양벌규정 §312③ 적용, §244의3 방식 위반, 항소심 증인 될 사람 진술조서 동의해도 불가?, 「진술한 대로」 의미 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 동의하면 증거능력 있음","④ O"],trap:"T5",ai:"2026 형소 32③과 동일.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-35",y:2025,s:"형사소송법",n:35,topic:"증거능력 — 녹취서·검증조서",q:"상해부위 사진 전문법칙?, 참고인 영상녹화물 독립증거, 문자정보 존재 자체, 녹음테이프 검증조서 §313① 단서 — 가장 적절한 것.",ans:"④",jd:["① X 전문법칙 부적용","② X [미확인]","③ X 존재 자체는 부적용","④ O"],trap:"T5",ai:"사진·문자 존재는 비전문.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-36",y:2025,s:"형사소송법",n:36,topic:"§314 예외 — 진술 불능 사유",q:"소재탐지 불능, 증언거부 시, 구인장 미집행, 정당한 증언거부 — 옳은 것 개수.",ans:"③ 3개",jd:["㉠ O","㉡ O(전합)","㉢ O","㉣ O — 넷 중 하나가 정답표상 X [미확인]"],trap:"T5",ai:"검수 필요.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-37",y:2025,s:"형사소송법",n:37,topic:"상소 — 이유만 다투는 상소",q:"검사의 이유만 다투는 상소?, 법정대리인 동의, 항소이유 철회, 예비적 공소사실 파기환송 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 주문 불복 아니면 상소 불허","② O","③ O","④ O"],trap:"T5",ai:"상소이익=주문.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-형소-38",y:2025,s:"형사소송법",n:38,topic:"소년사건 — 형 종료·판단 시점·가석방",q:"단기 경과 후 판사 지휘 종료?, 23세 일반교도소, 18세 미만 노역장·판단 시점 행위시?, 가석방 5년·3년·단기 1/3 — O/X 조합.",ans:"③ (㉠X ㉡O ㉢X ㉣O)",jd:["㉠ X 검사 지휘","㉡ O","㉢ X 판단은 심판 시","㉣ O"],trap:"T1·T2",ai:"소년법 숫자: 23세·5년·3년·1/3.",src:"소년법 §60·§63·§65(미대조)",chk:"미확인"},
+ {id:"2025-형소-39",y:2025,s:"형사소송법",n:39,topic:"배상명령 — 상소심에서의 변경",q:"각하 결정, 부본 송달·신원 가림, 대리, 원심 유지 시 배상명령 변경 불가? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 유지하면서도 취소·변경 가능"],trap:"T5",ai:"소송촉진법 §33.",src:"소송촉진법(미대조)",chk:"미확인"},
+ {id:"2025-형소-40",y:2025,s:"형사소송법",n:40,topic:"재심 — 「경한 죄」의 의미",q:"재심판결 확정 시 원판결 실효, 양형자료 변동도 경한 죄?, 별개 공소사실 추가 불허, 사실조사신청 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 양형자료 변동은 해당 안 됨","③ O","④ O"],trap:"T5",ai:"경한 죄=죄 자체가 바뀜.",src:"판례(번호 미대조)",chk:"미확인"}
+,
+ {id:"2025-헌법-01",y:2025,s:"헌법",n:1,topic:"합헌적 법률해석 — 「구속」의 범위",q:"헌법합치 해석, 사회보호법 필요적 감호, §12④ 「구속」에 행정절차 구속 포함 해석은 문언 한계 초과?, 해석의 한계 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 행정절차상 구속 포함 해석은 문언 범위 안(헌재)","④ O"],trap:"T5",ai:"「구속」은 형사·행정 불문.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-02",y:2025,s:"헌법",n:2,topic:"기본원리 — §119의 성격",q:"§119가 독자적 위헌심사 기준?, 신뢰보호 한계, 의회민주주의, 단체장 선거권 이원화 불허 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 헌법적 지침, 독자 기준 아님","② O","③ O","④ O"],trap:"T5",ai:"경제조항은 지침.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-03",y:2025,s:"헌법",n:3,tr:true,topic:"포괄위임 — 운전학원 「교통사고」 위임",q:"구체성 요구 정도 불변?, 시행령 명확하면 해소?, 운전전문학원 교통사고 비율 위임 포괄, 긴급차 전용차로 예외 위임 위헌? — 가장 적절한 것.",ans:"③",jd:["① X 규제 대상 따라 달라짐","② X 법률에서 예측","③ O 「교통사고」 범위 예측 불가","④ X 전용차로 위임 합헌"],trap:"T5 3연타",ai:"도로교통법 두 결정례가 반대 결론 — 예측가능성 유무.",prac:"전용차로 예외(긴급자동차 등)는 시행령 §10 — 단속 시 예외 차량 표 확인.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-04",y:2025,s:"헌법",n:4,topic:"헌법사 — 범죄피해자구조청구권 신설",q:"제3차 공무원 신분보장·중립, 제5차 인간 존엄, 제7차 범죄피해자구조?, 제9차 적법절차 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 제9차(1987) 신설","④ O"],trap:"T7",ai:"9차 신설 세트: 적법절차·범죄피해자구조·형사보상 확대 등.",src:"역대 헌법(미대조)",chk:"미확인"},
+ {id:"2025-헌법-05",y:2025,s:"헌법",n:5,topic:"정당·선거 — 인구편차 2:1",q:"2:1 넘어 완화해도 불평등 아님?, 경찰청장 정당가입 금지 침해, 비례대표 직접선거, 보통선거 제한 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 2:1 초과는 불평등","② O","③ O","④ O"],trap:"T5",ai:"국회의원 선거구 2:1(2014).",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-06",y:2025,s:"헌법",n:6,topic:"공무담임권 — 당연퇴직과 결격사유",q:"직업공무원제 최대한 보장?, 임시적 공무원 포함?, 당연퇴직=결격 동일 취급 부당, 승진기회 보호영역? — 가장 적절한 것.",ans:"③",jd:["① X 최소한 보장","② X 임시적 공무원 제외","③ O","④ X 보호영역 아님"],trap:"T5 3연타",ai:"2026 헌법 26①과 같은 쟁점(승진기회).",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-07",y:2025,s:"헌법",n:7,topic:"기본권 제한 — 사관생도",q:"법률유보, 사관생도 제한 불가?, 형성법률 심사, 민사법규 명확성 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 특수 신분관계로 더 제한 가능","③ O","④ O"],trap:"T5",ai:"특수신분=제한 가능(법률 근거).",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-헌법-08",y:2025,s:"헌법",n:8,topic:"기본권 주체 — 외국인의 변호인 조력권",q:"법인·비법인사단 헌법소원, 외국인 변호인 조력권 주체 아님?, 상공회의소 결사, 서울대 정보공개 수범자 — 옳은 것 개수.",ans:"③ 3개",jd:["㉠ O","㉡ X 외국인도 주체","㉢ O","㉣ O"],trap:"T5",ai:"변호인 조력권=인간의 권리.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-09",y:2025,s:"헌법",n:9,topic:"보호의무 — 확성장치 소음",q:"확성장치 소음규제 미비 과소보호, 산업단지 의견청취 동시진행, 국외 강제동원자만 지원, 원전 승인 — 가장 적절한 것.",ans:"①",jd:["① O 헌법불합치(2019)","② X","③ X","④ X"],trap:"T5 3연타",ai:"과소보호 인정례는 드물다 — 확성장치 사건.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-10",y:2025,s:"헌법",n:10,topic:"인격권 — 인지청구 1년",q:"태아 성별 고지 금지 위헌, 명예권, 출생등록될 권리, 인지청구 1년 침해? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 합헌"],trap:"T5",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-11",y:2025,s:"헌법",n:11,topic:"일반적 행동자유 — 가사소송 본인출석",q:"학폭 보호자 특별교육, 한자 사용, 가사소송 본인출석주의 침해?, 사회복지법인 운영 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X 합헌","④ O"],trap:"T5",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-12",y:2025,s:"헌법",n:12,topic:"평등권 — 혼인 차별 심사기준",q:"난민 재난지원금 제외 위헌, 혼인 근거 조세 차별은 합리성 심사만?, 중혼 취소권자, 1종 면허 적성검사 형벌 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — §36① 관련 차별은 엄격 심사","③ O","④ O 【교통】"],trap:"T5",ai:"혼인·가족 차별=엄격.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-13",y:2025,s:"헌법",n:13,topic:"신체의 자유 — 지문날인",q:"생명권 절대성 논리, DNA 채취, 열 손가락 지문날인 침해?, 보호입원 위헌 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X 침해 아님","④ O"],trap:"T5",ai:"지문날인은 개인정보자기결정권 문제로, 합헌.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-14",y:2025,s:"헌법",n:14,topic:"책임·형벌 비례 — 국회 위증 가중",q:"입법재량, 국회증언법 위증 가중 평등 위반?, 주거침입강제추행 법정형, 정통망 명예훼손 반의사불벌 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 합헌","③ O","④ O"],trap:"T5",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-15",y:2025,s:"헌법",n:15,topic:"적법절차 — 전자우편 압수 사전통지 생략",q:"§12①·③ 관계, 과징금 절차, 징벌 조사 분리수용, 급속 시 사전통지 생략 위헌? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 합헌"],trap:"T5",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-16",y:2025,s:"헌법",n:16,topic:"영장주의 — 현행범 48시간",q:"즉시강제, 출국금지, 구속 재판의 효력, 현행범 체포 후 48시간 영장청구 위헌? — 옳지 않은 것 개수.",ans:"① 1개",jd:["㉠ O","㉡ O","㉢ O","㉣ X 합헌"],trap:"T5",ai:"48시간 합헌.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-17",y:2025,s:"헌법",n:17,topic:"변호인 조력 — 접견교통권의 제한",q:"접견교통권 법률로도 제한 불가?, 임의동행 피내사자 접견, 상담 권리, 서신 — 가장 적절하지 않은 것.",ans:"①",jd:["① X — 접견교통권도 법률로 제한 가능","② O","③ O","④ O"],trap:"T5",ai:"2026 헌법 15③과 동일.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-18",y:2025,s:"헌법",n:18,topic:"거주·이전 — 취득세 중과",q:"긴급보호 주거 진입, §16 영장주의 예외, 해외이주·국적변경 포함, 과밀억제권역 취득세 중과 침해? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 합헌"],trap:"T5",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-19",y:2025,s:"헌법",n:19,topic:"사생활 — 변호사 수임건수 보고",q:"수임건수 보고 침해?, 공적 영역 비보호, 전자장치 부착, 안전띠 — 가장 적절하지 않은 것.",ans:"①",jd:["① X 합헌","② O","③ O","④ O 【교통】 안전띠는 사생활 아님"],trap:"T5",ai:"안전띠 결정례: 사생활 아니라 일반적 행동자유 제한(합헌).",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-20",y:2025,s:"헌법",n:20,topic:"개인정보자기결정권 — 보안관찰 출소 신고",q:"공개정보 제외?, 보안관찰 출소 7일 신고 합헌, 주민번호 변경 불허 합헌?, 변시 합격자 공고 침해? — 가장 적절한 것.",ans:"②",jd:["① X 공개정보 포함","② O","③ X 헌법불합치","④ X 합헌"],trap:"T5 3연타",ai:"주민번호 변경 불허=헌법불합치(2015).",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-21",y:2025,s:"헌법",n:21,topic:"통신의 자유 — 서신 개봉·공문서 열람",q:"통신 외형 비보장?, 익명 이용 불포함?, 서신 개봉 침해·공문서 열람 비침해, 통신사실확인자료 영장주의 — 가장 적절한 것.",ans:"③",jd:["① X 외형도 보장","② X 포함","③ O","④ X [미확인]"],trap:"T5 3연타",ai:"통신비밀=내용+외형.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-22",y:2025,s:"헌법",n:22,topic:"종교 — 성당 문화관광지 수용",q:"종교전파 장소, 성당 일대 수용재결 정교분리 위반?, 우대조치 청구권 없음, 종교교육 규제 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 위반 아님","③ O","④ O"],trap:"T5",ai:"결론 방향.",src:"판례(번호 미대조)",chk:"미확인"},
+ {id:"2025-헌법-23",y:2025,s:"헌법",n:23,topic:"표현 — 공무원 복장·검열 개입 가능성",q:"공익 포함 광고 보호, 복장 규정이 표현 제한 아님?, 검열 절대 금지, 개입 가능성만으로 검열 아님? — O/X 조합.",ans:"② (㉠O ㉡X ㉢O ㉣X)",jd:["㉠ O","㉡ X 제한 규정","㉢ O","㉣ X 개입 가능성만으로도 검열"],trap:"T5",ai:"검열 판단은 실질+가능성.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-24",y:2025,s:"헌법",n:24,topic:"집회·결사 — 경합 신고 처리",q:"경찰관 정복 출입, 중복 신고 모두 반려?, 특혜 누리는 단체 완화 심사, 농협 조합장 임기 — 옳은 것 개수.",ans:"③ 3개",jd:["㉠ O","㉡ X 뒤 신고 금지통고(반려 아님)","㉢ O","㉣ O"],trap:"T5",ai:"집시법 §8②.",src:"집시법 §8·§19 · 헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-25",y:2025,s:"헌법",n:25,topic:"재산권 — 사무장병원 지급보류",q:"상속분가액 10년 위헌, 사무장병원 지급보류 합헌?, 살처분 보상 계약농가만 위헌, 퇴역연금 지방의원 정지 위헌 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 헌법불합치(2023)","③ O","④ O"],trap:"T5",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-26",y:2025,s:"헌법",n:26,topic:"직업의 자유 — 게임 결과물 환전업",q:"겸업·부업 제외?, 법무법인 겸직 준용 부재, 법무사 사무원 5인, 게임 환전업 직업성 — 가장 적절한 것.",ans:"④",jd:["① X 겸업·부업도 직업","② X 합헌","③ X 합헌","④ O"],trap:"T5 3연타",ai:"직업=계속적 소득활동, 불법 여부 무관.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-27",y:2025,s:"헌법",n:27,topic:"참정권 — 주민투표권의 성격",q:"§72 재량, 신임 국민투표 불허, 주민투표권 헌법상 참정권?, 국민투표 소송 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X 법률상 권리","④ O"],trap:"T5",ai:"주민투표권≠헌법상 참정권.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-28",y:2025,s:"헌법",n:28,topic:"재판청구권 — 심급제 형성",q:"군판사 임명 위헌?, 심급제 입법형성, 사법보좌관 독촉 위헌?, 판단누락 재심 — 가장 적절한 것.",ans:"②",jd:["① X 합헌","② O","③ X 합헌","④ X"],trap:"T5 3연타",ai:"재판청구권=적어도 한 번.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-29",y:2025,s:"헌법",n:29,topic:"범죄피해자구조 — 5년 신청기간",q:"사실혼 제외?, 해외 피해 제외 위헌?, 양부모 후순위?, 5년 경과 신청 불가 합헌 — 가장 적절한 것.",ans:"④",jd:["① X 사실혼 포함","② X 합헌","③ X","④ O"],trap:"T5 3연타",ai:"범죄피해자보호법 숫자.",src:"범죄피해자보호법 · 헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-30",y:2025,s:"헌법",n:30,topic:"인간다운 생활 — 연금수급권 성격",q:"기속의 차이, 연금수급권 어느 한 쪽 중점 불가?, 재혼 유족연금 상실 합헌, 유공자 보상 발생 시점 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X 한 쪽에 중점 가능","③ O","④ O"],trap:"T5",ai:"입법재량.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-31",y:2025,s:"헌법",n:31,topic:"교육 — 검정고시 응시 제한",q:"청소년 자기결정권 없음?, 편입학 저지 청구?, 사립학교 경비 국가 부담?, 검정고시 제한 비례원칙 — 가장 적절한 것.",ans:"④",jd:["① X","② X","③ X","④ O"],trap:"T5 3연타",ai:"교육받을 권리의 자유권적 측면.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-32",y:2025,s:"헌법",n:32,topic:"근로의 권리 — 헌법 문언",q:"제헌헌법부터 규정?, 고용증진·적정임금 노력, 장애인 특별보호?, 유가족 근로기회 — 가장 적절한 것.",ans:"②",jd:["① X","② O §32①","③ X 여자·연소자만","④ X 문언 다름"],trap:"T7 문언",ai:"§32 문언 그대로.",src:"헌법 §32",chk:"미확인"},
+ {id:"2025-헌법-33",y:2025,s:"헌법",n:33,topic:"환경권 — 기후소송",q:"종합적 기본권, 기후위기 대응의무, 2031~2049 감축목표 부재 침해 아님?, 과소보호금지 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X — 헌법불합치(2024 기후소송)","④ O"],trap:"T5 최신",ai:"2024.8 기후 결정.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-34",y:2025,s:"헌법",n:34,topic:"혼인·가족 — 이름 규율",q:"이름 규율 가능, 육아휴직신청권 헌법상 권리?, 단기복무장교 육아휴직 제외 위헌?, 양육비 입법의무 — 가장 적절한 것.",ans:"①",jd:["① O","② X","③ X 합헌","④ X 의무 없음"],trap:"T5 3연타",ai:"결론 방향.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-35",y:2025,s:"헌법",n:35,topic:"권력분립 — 기능 분담",q:"통제·협력도 구성요소, 공무원 겸직금지, 위임입법 통제, 기능 분담이 권력분립 위반? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 분담·견제는 권력분립 구성 요소"],trap:"T5",ai:"①과 ④가 모순 — ④ 답.",src:"헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-36",y:2025,s:"헌법",n:36,topic:"국회 — 가부동수",q:"위원회 중심주의, 가부동수 가결?, 체포동의 절차, 보도자료 면책 — 가장 적절하지 않은 것.",ans:"②",jd:["① O","② X — 가부동수는 부결(§49)","③ O","④ O"],trap:"T5",ai:"§49 문언.",src:"헌법 §49",chk:"미확인"},
+ {id:"2025-헌법-37",y:2025,s:"헌법",n:37,topic:"행정부 — 국무회의 심의사항",q:"§89 심의사항, 행정각부에 모든 행정기관 포함?, 국무회의 의결의 효력, 부령 위임 불가? — 가장 적절한 것.",ans:"①",jd:["① O","② X","③ X 내부행위","④ X 부령 위임 가능"],trap:"T5 3연타",ai:"§89 17개 항목.",src:"헌법 §89 · 헌재 결정례(미대조)",chk:"미확인"},
+ {id:"2025-헌법-38",y:2025,s:"헌법",n:38,topic:"헌법재판소 — 심리 방식",q:"규칙제정권, 인사청문, 기피 1명 제한, 위헌법률·헌법소원 구두변론? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X — 위헌법률·헌법소원은 서면심리, 탄핵·정당해산·권한쟁의는 구두변론"],trap:"T6 반대",ai:"헌재법 §30.",src:"헌재법 §30",chk:"미확인"},
+ {id:"2025-헌법-39",y:2025,s:"헌법",n:39,topic:"위헌법률심판 — 재심",q:"제청 결정 항고 불가, 재판 정지, 위헌결정 법률로 유죄 확정자 재심 불가?, 소급효 기준 — 가장 적절하지 않은 것.",ans:"③",jd:["① O","② O","③ X 재심 청구 가능(§47④)","④ O"],trap:"T5",ai:"형벌 조항 위헌=재심.",src:"헌재법 §47",chk:"미확인"},
+ {id:"2025-헌법-40",y:2025,s:"헌법",n:40,topic:"헌법소원 — 직접성",q:"경찰공무원 청구인 적격 부정, 단체장 기본권 주체, 외국 공권력 제외, 집행행위 매개 시 직접성 인정? — 가장 적절하지 않은 것.",ans:"④",jd:["① O","② O","③ O","④ X 직접성 부정"],trap:"T5",ai:"직접성=집행행위 없이 침해.",src:"헌재 결정례(미대조)",chk:"미확인"}
+
 ];
 
-/* ───────── 앱 ───────── */
-var APP_VERSION='v0.1', TB_URL='https://340patrolman.github.io/traffic-app/';
+/* ───────────────────────── 앱 ─────────────────────────
+   데이터(EXAM_ITEMS)는 전부 이 파일 안에서 직접 쓴 것이라 HTML 강조 태그를 허용한다.
+   바깥에서 들어오는 값(검색어)만 esc() 로 막는다. */
+var APP_VERSION='v0.2', TB_URL='https://340patrolman.github.io/traffic-app/';
+var SUBS=['실무종합','형법','형사소송법','헌법','경찰행정학'];
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
-var st={q:'',year:'all',sub:'all',etc:{},mode:ls('te_mode')||'read'};
+var KNUM='①②③④⑤';
+function ansNo(a){ if(typeof a==='number') return a; var m=String(a||'').match(/[①②③④]/); return m?KNUM.indexOf(m[0])+1:0; }
+function hasQuiz(it){ return !!(it.opts&&it.opts.length>=4&&ansNo(it.ans)); }
+
+var st={mode:ls('te_mode')||'quiz', q:'', year:'all', sub:'all', etc:{}, idx:0};
 var REC={}; try{ REC=JSON.parse(ls('te_rec')||'{}'); }catch(e){ REC={}; }
 function saveRec(){ try{ ls('te_rec',JSON.stringify(REC)); }catch(e){} }
-function ansNo(a){ var m=String(a||'').match(/[①②③④]/); return m?'①②③④'.indexOf(m[0])+1:0; }
-function chips(id,vals,cur,attr){ var el=document.getElementById(id); el.innerHTML=vals.map(function(v){ return '<span class="chip'+(v.k===cur?' on':'')+'" data-'+attr+'="'+esc(v.k)+'">'+esc(v.t)+'</span>'; }).join(''); }
-function years(){ var ys={}; EXAM_ITEMS.forEach(function(i){ ys[i.y]=1; }); var a=Object.keys(ys).sort().reverse().map(function(y){ return {k:y,t:y+'년'}; }); a.unshift({k:'all',t:'전 연도'}); return a; }
-function subs(){ var order=['실무종합','형법','형사소송법','헌법','경찰행정학']; var have={}; EXAM_ITEMS.forEach(function(i){ have[i.s]=1; }); var a=order.filter(function(s){ return have[s]; }).map(function(s){ return {k:s,t:s}; }); a.unshift({k:'all',t:'전 과목'}); return a; }
-function filtered(){ var q=st.q.toLowerCase(); return EXAM_ITEMS.map(function(it,i){ return {it:it,i:i}; }).filter(function(r){ var it=r.it, rc=REC[it.id];
- if(st.year!=='all'&&String(it.y)!==st.year) return false;
- if(st.sub!=='all'&&it.s!==st.sub) return false;
- if(st.etc.traffic&&!it.tr) return false;
- if(st.etc.wrong&&!(rc&&rc.r==='x')) return false;
- if(st.etc.todo&&rc) return false;
- if(st.etc.chk&&it.chk!=='확인') return false;
- if(q){ var hay=(it.id+' '+it.topic+' '+it.q+' '+(it.jd||[]).join(' ')+' '+(it.ai||'')+' '+(it.prac||'')+' '+(it.src||'')+' '+(it.trap||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
- return true; }); }
-function render(){
- chips('fyear',years(),st.year,'year'); chips('fsub',subs(),st.sub,'sub');
- document.querySelectorAll('#fetc .chip').forEach(function(c){ c.classList.toggle('on',!!st.etc[c.getAttribute('data-etc')]); });
- var rows=filtered(), list=document.getElementById('list');
- var done=0,right=0; EXAM_ITEMS.forEach(function(it){ var r=REC[it.id]; if(r){ done++; if(r.r==='o') right++; } });
- document.getElementById('stat').innerHTML='전체 <b>'+EXAM_ITEMS.length+'</b>문항 · 푼 것 <b>'+done+'</b> · 맞힘 <b>'+right+'</b> · 틀림 <b>'+(done-right)+'</b>'+(done?' · 정답률 <b>'+Math.round(right/done*100)+'%</b>':'')+' <span class="chip" id="resetRec" style="font-size:11px;padding:2px 8px">기록 지우기</span>';
- document.getElementById('cnt').textContent=rows.length+'문항 표시';
- document.getElementById('btnMode').textContent=st.mode==='quiz'?'📖 읽기':'✏️ 풀이';
- if(!rows.length){ list.innerHTML='<div class="card">조건에 맞는 문항이 없습니다.</div>'; return; }
- list.innerHTML=rows.map(function(r){ var it=r.it, rc=REC[it.id], mark=rc?(rc.r==='o'?'✅':'❌'):'', open=st.q?' open':'';
-  var jd=(it.jd||[]).map(function(x){ return '<div>'+esc(x)+'</div>'; }).join('');
-  var chkCls=it.chk==='확인'?'ok':(it.chk==='일부'?'info':'warn');
-  var body='<div class="qz"><b>문제 요지</b> — '+esc(it.q)+'</div>';
-  var ansBlock='<div class="box ok"><b>정답 '+esc(it.ans)+'</b></div><div class="jd" style="margin-top:6px;line-height:1.75">'+jd+'</div>'
-   +'<div class="box warn"><b>🎯 출제자의 손 — '+esc(it.trap||'')+'</b><br>'+esc(it.ai||'')+'</div>'
-   +(it.prac?'<div class="box info"><b>🚓 실무 연결</b><br>'+esc(it.prac)+'</div>':'')
-   +'<div class="src">📎 근거: '+esc(it.src||'')+' · <b>['+esc(it.chk||'미확인')+']</b></div>'
-   +(it.go?'<a class="link" href="'+TB_URL+'" target="_blank" rel="noopener">🔗 T-Book 본체에서 관련 화면 보기 → ('+esc(it.go.p)+(it.go.q?' · '+esc(it.go.q):'')+')</a>':'');
-  if(st.mode==='quiz'&&ansNo(it.ans)){ var picked=rc?rc.p:0, a=ansNo(it.ans);
-   body+='<div class="opts">'+[1,2,3,4].map(function(n){ var cls='opt'; if(rc){ if(n===a) cls+=' right'; else if(n===picked) cls+=' wrong'; } return '<button class="'+cls+'" data-pick="'+n+'" data-id="'+esc(it.id)+'">'+'①②③④'[n-1]+'</button>'; }).join('')+'</div>';
-   body+=rc?ansBlock:'<div class="cnt">번호를 고르면 정답과 판정이 열립니다.</div>'; }
-  else { body+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;padding:6px 0">🔒 정답·지문 판정 보기</summary>'+ansBlock+'</details>'; }
-  return '<details class="it"'+open+'><summary><span class="tag">'+it.y+' '+esc(it.s)+' '+it.n+'</span><span>'+(it.tr?'🚦 ':'')+esc(it.topic)+'</span><span class="st">'+mark+'</span></summary><div class="body">'+body+'</div></details>'; }).join('');
+
+/* ── 걸러내기 ── */
+function pool(){
+ var q=st.q.toLowerCase();
+ return EXAM_ITEMS.map(function(it,i){ return {it:it,i:i}; }).filter(function(r){
+  var it=r.it, rc=REC[it.id];
+  if(st.year!=='all'&&String(it.y)!==st.year) return false;
+  if(st.sub!=='all'&&it.s!==st.sub) return false;
+  if(st.etc.traffic&&!it.tr) return false;
+  if(st.etc.wrong&&!(rc&&rc.r==='x')) return false;
+  if(st.etc.todo&&rc) return false;
+  if(st.etc.chk&&it.chk!=='확인') return false;
+  if(st.mode==='quiz'&&!hasQuiz(it)) return false;
+  if(q){
+   var hay=(it.id+' '+it.topic+' '+(it.ask||'')+' '+(it.q||'')+' '+(it.opts||[]).join(' ')+' '
+     +(it.jd||[]).join(' ')+' '+(it.read||'')+' '+(it.memo||'')+' '+(it.law||'')+' '+(it.ai||'')+' '
+     +(it.prac||'')+' '+(it.src||'')+' '+(it.trap||'')).toLowerCase().replace(/<[^>]+>/g,'');
+   if(hay.indexOf(q)<0) return false;
+  }
+  return true;
+ });
 }
-document.addEventListener('click',function(e){ var t=e.target.closest('[data-year],[data-sub],[data-etc],[data-pick],#resetRec,#btnMode,#btnTheme'); if(!t) return;
- if(t.id==='btnTheme'){ var d=document.body.getAttribute('data-theme')==='dark'; document.body.setAttribute('data-theme',d?'':'dark'); ls('te_theme',d?'light':'dark'); t.textContent=d?'🌙':'☀️'; return; }
- if(t.id==='btnMode'){ st.mode=st.mode==='quiz'?'read':'quiz'; ls('te_mode',st.mode); render(); return; }
- if(t.id==='resetRec'){ if(confirm('풀이 기록을 지울까요?')){ REC={}; saveRec(); render(); } return; }
- if(t.hasAttribute('data-year')){ st.year=t.getAttribute('data-year'); render(); return; }
- if(t.hasAttribute('data-sub')){ st.sub=t.getAttribute('data-sub'); render(); return; }
- if(t.hasAttribute('data-etc')){ var k=t.getAttribute('data-etc'); st.etc[k]=!st.etc[k]; render(); return; }
- if(t.hasAttribute('data-pick')){ var id=t.getAttribute('data-id'), it=EXAM_ITEMS.filter(function(x){ return x.id===id; })[0]; if(!it||REC[id]) return; var p=+t.getAttribute('data-pick'); REC[id]={p:p,r:(p===ansNo(it.ans)?'o':'x'),t:Date.now()}; saveRec(); var det=t.closest('details.it'); render(); var again=document.querySelector('details.it [data-id="'+id.replace(/"/g,'')+'"]'); if(again){ var d2=again.closest('details.it'); d2.open=true; d2.scrollIntoView({block:'start',behavior:'smooth'}); } }
+
+/* ── 발문에서 함정어를 눈에 띄게 — 「않은」을 놓쳐서 틀리는 사람이 가장 많다 ── */
+/* 개수·조합 문제의 ㉠~㉥ 보기 상자 */
+function bxHtml(it){
+ if(!(it.bx&&it.bx.length)) return '';
+ return '<div class="bx">'+it.bx.map(function(x){
+  var m=String(x).match(/^([㉠㉡㉢㉣㉤㉥㉦㉧①②③④]+)\s*(.*)$/);
+  return '<div><span>'+(m?m[1]:'·')+'</span><span>'+(m?m[2]:x)+'</span></div>';
+ }).join('')+'</div>';
+}
+function askHtml(a){
+ return String(a||'')
+  .replace(/적절하지 않은/g,'적절하지 <u>않은</u>')
+  .replace(/옳지 않은/g,'옳지 <u>않은</u>')
+  .replace(/않은 것은/g,'<u>않은</u> 것은')
+  .replace(/모두 몇 개/g,'<u>모두 몇 개</u>')
+  .replace(/모두 고른/g,'<u>모두 고른</u>');
+}
+function chkBadge(c){
+ if(c==='확인') return '<span class="badge c">확인</span>국가법령정보센터·판례 원문 대조';
+ if(c==='일부') return '<span class="badge p">일부</span>일부 지문만 원문 대조';
+ return '<span class="badge u">미확인</span>통설 기준 — 답안·수사서류 인용 전 원문 대조';
+}
+
+/* ── 해설 블록(두 모드 공용) ── */
+function explain(it,openFirst){
+ var h='';
+ var jd=(it.jd||[]).map(function(x){
+  var bad=/(^|\s)(X|✗)(\s|—|$)/.test(x)||/^[①②③④㉠㉡㉢㉣㉤㉥]\s*X/.test(x);
+  var m=String(x).match(/^([①②③④㉠㉡㉢㉣㉤㉥]+)\s*(.*)$/);
+  return '<div class="row'+(bad?' x':'')+'"><span class="k">'+(m?m[1]:'·')+'</span><span class="t">'+(m?m[2]:x)+'</span></div>';
+ }).join('');
+ if(jd) h+='<details class="sec hl"'+(openFirst?' open':'')+'><summary><span class="ic">🔍</span>지문별 판정<span class="hint">넷 중 어디가 어떻게 바뀌었나</span></summary><div class="in"><div class="jd">'+jd+'</div></div></details>';
+ if(it.ai) h+='<details class="sec"><summary><span class="ic">🎯</span>출제자의 손<span class="hint">'+esc(it.trap||'')+'</span></summary><div class="in"><p>'+it.ai+'</p></div></details>';
+ if(it.read) h+='<details class="sec"><summary><span class="ic">📖</span>독해 — 어디를 보는가<span class="hint">언어영역처럼 읽기</span></summary><div class="in"><p>'+it.read+'</p></div></details>';
+ if(it.memo) h+='<details class="sec"><summary><span class="ic">🧠</span>암기 — 무엇을 외우는가<span class="hint">외울 것만 골라서</span></summary><div class="in"><p>'+it.memo+'</p></div></details>';
+ if(it.law) h+='<details class="sec"><summary><span class="ic">⚖️</span>법 이해 — 왜 이렇게 됐는가<span class="hint">취지를 알면 안 외워도 된다</span></summary><div class="in"><p>'+it.law+'</p></div></details>';
+ if(it.prac) h+='<details class="sec"><summary><span class="ic">🚓</span>실무 — 현장에서<span class="hint">시험 밖에서 쓰는 법</span></summary><div class="in"><p>'+it.prac+'</p></div></details>';
+ h+='<div class="src">📎 근거 '+esc(it.src||'')+'<br>'+chkBadge(it.chk)+'</div>';
+ if(it.go) h+='<a class="link" href="'+TB_URL+'" target="_blank" rel="noopener">🔗 T-Book 본체에서 관련 화면 보기 →</a>';
+ return h;
+}
+
+/* ── 풀이 모드 ── */
+function renderQuiz(rows){
+ var app=document.getElementById('app');
+ if(!rows.length){ app.innerHTML='<div class="card"><div class="box wn"><b>조건에 맞는 문항이 없습니다.</b><br>필터를 풀거나 「읽기」로 바꿔 보십시오. 풀이 모드에는 선택지까지 재구성이 끝난 문항만 나옵니다.</div></div>'+filterCard(); return; }
+ if(st.idx>=rows.length) st.idx=rows.length-1; if(st.idx<0) st.idx=0;
+ var it=rows[st.idx].it, rc=REC[it.id], a=ansNo(it.ans), done=!!rc;
+ var h='<div class="card">'
+  +'<div class="qh"><span class="no">'+it.y+' '+esc(it.s)+' '+it.n+'번</span>'
+  +(it.tr?'<span class="tr">🚦 교통</span>':'')
+  +'<span class="tp">'+esc(it.trap?String(it.trap).split(' ')[0]:'—')+'</span></div>'
+  +'<div class="topic">'+it.topic+'</div>'
+  +'<div class="ask">'+askHtml(it.ask||it.q)+'</div>'
+  +'<div class="askn">선택지는 쟁점만 남긴 재구성입니다. 문항 원문은 싣지 않습니다.</div>'
+ +bxHtml(it)
+  +'<div class="opts">';
+ for(var n=1;n<=it.opts.length;n++){
+  var cls='opt', tick='';
+  if(done){ if(n===a){ cls+=' right'; tick='✓'; } else if(n===rc.p){ cls+=' wrong'; tick='✗'; } else cls+=' dim'; }
+  h+='<button class="'+cls+'" data-pick="'+n+'"'+(done?' disabled':'')+'>'
+   +'<span class="k">'+KNUM[n-1]+'</span><span class="v">'+it.opts[n-1]+'</span>'
+   +(tick?'<span class="tick">'+tick+'</span>':'')+'</button>';
+ }
+ h+='</div>';
+ if(done){
+  var ok=rc.r==='o';
+  /* 「③ 3개」처럼 번호 뒤에 내용이 붙은 정답만 오른쪽에 덧붙인다. 번호만 있으면 앞에서 이미 말했으므로 되풀이하지 않는다. */
+  var extra=String(it.ans||'').replace(/^\s*[①②③④]\s*/,'').trim();
+  h+='<div class="verdict '+(ok?'o':'x')+'"><span class="em">'+(ok?'🎯':'✏️')+'</span>'
+   +(ok?'맞혔습니다 — 정답 '+KNUM[a-1]:(rc.p?'틀렸습니다 — 고른 것 '+KNUM[rc.p-1]+' · 정답 '+KNUM[a-1]:'답을 봤습니다 — 정답 '+KNUM[a-1]))
+   +(extra?'<small>'+esc(extra)+'</small>':'')+'</div>'
+   +explain(it,true);
+ } else {
+  h+='<div class="nav"><button class="btn" data-act="giveup">모르겠다 · 해설 보기</button></div>';
+ }
+ h+='<div class="nav">'
+  +'<button class="btn sm" data-act="prev"'+(st.idx<=0?' disabled':'')+'>◀</button>'
+  +'<button class="btn '+(done?'pri':'')+'" data-act="next"'+(st.idx>=rows.length-1?' disabled':'')+'>다음 문제 ▶</button>'
+  +'</div></div>';
+ app.innerHTML=h+filterCard();
+}
+
+/* ── 읽기 모드 ── */
+function renderRead(rows){
+ var app=document.getElementById('app');
+ var h=filterCard();
+ if(!rows.length){ app.innerHTML=h+'<div class="card"><div class="box wn">조건에 맞는 문항이 없습니다.</div></div>'; return; }
+ h+=rows.map(function(r){
+  var it=r.it, rc=REC[it.id], mk=rc?(rc.r==='o'?'✅':'❌'):'';
+  var body='';
+  if(hasQuiz(it)){
+   body='<div class="ask" style="font-size:14.5px">'+askHtml(it.ask||'')+'</div>'+bxHtml(it)+'<div class="opts">'
+    +it.opts.map(function(o,n){ var isA=(n+1)===ansNo(it.ans);
+      return '<div class="opt'+(isA?' right':'')+'" style="cursor:default"><span class="k">'+KNUM[n]+'</span><span class="v">'+o+'</span>'+(isA?'<span class="tick">✓</span>':'')+'</div>'; }).join('')
+    +'</div>';
+  } else {
+   body='<div class="box gy"><b>문제 요지</b> — '+(it.q||'')+'</div>'
+     +'<div class="box ok" style="margin-top:8px"><b>정답 '+esc(it.ans)+'</b></div>';
+  }
+  return '<details class="it"'+(st.q?' open':'')+'><summary>'
+   +'<span class="tag">'+it.y+' '+esc(it.s)+' '+it.n+'</span>'
+   +'<span>'+(it.tr?'🚦 ':'')+it.topic+'</span>'
+   +(mk?'<span class="mk">'+mk+'</span>':'')+'</summary><div class="body">'+body+explain(it,false)+'</div></details>';
+ }).join('');
+ app.innerHTML=h;
+}
+
+/* ── 필터 카드 ── */
+function filterCard(){
+ var ys={}; EXAM_ITEMS.forEach(function(i){ ys[i.y]=1; });
+ var yr=[{k:'all',t:'전 연도'}].concat(Object.keys(ys).sort().reverse().map(function(y){ return {k:y,t:y+'년'}; }));
+ var have={}; EXAM_ITEMS.forEach(function(i){ have[i.s]=1; });
+ var sb=[{k:'all',t:'전 과목'}].concat(SUBS.filter(function(s){ return have[s]; }).map(function(s){ return {k:s,t:s}; }));
+ function chips(arr,cur,attr){ return arr.map(function(v){ return '<span class="chip'+(v.k===cur?' on':'')+'" data-'+attr+'="'+esc(v.k)+'">'+esc(v.t)+'</span>'; }).join(''); }
+ var etc=[['traffic','🚦 교통만'],['todo','⬜ 안 푼 것'],['wrong','❌ 틀린 것'],['chk','✅ 근거 확인분']];
+ return '<details class="card" id="fc"'+(st.q?' open':'')+'><summary style="list-style:none;cursor:pointer;font-weight:900;font-size:13.5px">🔍 찾기 · 골라 풀기</summary>'
+  +'<input class="q" id="q" placeholder="쟁점·조문·키워드 (예: 개인형 이동장치, 음주측정, 전원합의체)" value="'+esc(st.q)+'" style="margin-top:9px">'
+  +'<div class="chips">'+chips(yr,st.year,'year')+'</div>'
+  +'<div class="chips">'+chips(sb,st.sub,'sub')+'</div>'
+  +'<div class="chips">'+etc.map(function(e){ return '<span class="chip'+(st.etc[e[0]]?' on':'')+'" data-etc="'+e[0]+'">'+e[1]+'</span>'; }).join('')+'</div>'
+  +'<div class="cnt" id="cnt"></div>'
+  +'<div class="chips"><span class="chip" data-act="reset">기록 지우기</span></div>'
+  +'</details>';
+}
+
+/* ── 진행 띠 ── */
+function paintPg(rows){
+ var all=EXAM_ITEMS.filter(hasQuiz), done=0, right=0;
+ all.forEach(function(it){ var r=REC[it.id]; if(r){ done++; if(r.r==='o') right++; } });
+ var pct=all.length?Math.round(done/all.length*100):0;
+ var pos=st.mode==='quiz'&&rows.length?('<span class="n">'+(st.idx+1)+' / '+rows.length+'</span>'):('<span class="n">'+rows.length+'문항</span>');
+ document.getElementById('pg').innerHTML=pos
+  +'<span class="bar"><i style="width:'+pct+'%"></i></span>'
+  +'<span class="sc"><span class="o">○'+right+'</span> <span class="x">✗'+(done-right)+'</span> / '+all.length+'</span>';
+ document.getElementById('subttl').textContent=st.mode==='quiz'?'풀이':'읽기';
+ var c=document.getElementById('cnt'); if(c) c.textContent=rows.length+'문항 · 전체 '+EXAM_ITEMS.length+'문항 중 풀 수 있는 문항 '+all.length;
+}
+
+function render(){
+ var rows=pool();
+ (st.mode==='quiz'?renderQuiz:renderRead)(rows);
+ paintPg(rows);
+ document.getElementById('bMode').textContent=st.mode==='quiz'?'읽기':'풀이';
+ document.getElementById('bMode').classList.toggle('on',st.mode==='quiz');
+ window.scrollTo({top:0});
+}
+
+/* ── 조작 ── */
+function pick(n){
+ var rows=pool(); if(!rows.length) return; var it=rows[st.idx].it; if(!it||REC[it.id]) return;
+ REC[it.id]={p:n,r:(n===ansNo(it.ans)?'o':'x'),t:Date.now()}; saveRec(); render();
+}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-pick],[data-act],[data-year],[data-sub],[data-etc],#bMode,#bTheme');
+ if(!t) return;
+ if(t.id==='bTheme'){ var d=document.body.getAttribute('data-theme')==='dark'; document.body.setAttribute('data-theme',d?'':'dark'); ls('te_theme',d?'light':'dark'); t.textContent=d?'🌙':'☀️'; return; }
+ if(t.id==='bMode'){ st.mode=(st.mode==='quiz'?'read':'quiz'); ls('te_mode',st.mode); st.idx=0; render(); return; }
+ if(t.hasAttribute('data-pick')){ pick(+t.getAttribute('data-pick')); return; }
+ if(t.hasAttribute('data-year')){ st.year=t.getAttribute('data-year'); st.idx=0; render(); return; }
+ if(t.hasAttribute('data-sub')){ st.sub=t.getAttribute('data-sub'); st.idx=0; render(); return; }
+ if(t.hasAttribute('data-etc')){ var k=t.getAttribute('data-etc'); st.etc[k]=!st.etc[k]; st.idx=0; render(); return; }
+ var act=t.getAttribute('data-act');
+ if(act==='prev'){ st.idx--; render(); }
+ else if(act==='next'){ st.idx++; render(); }
+ else if(act==='giveup'){ var rows=pool(); if(rows.length){ var it=rows[st.idx].it; REC[it.id]={p:0,r:'x',t:Date.now()}; saveRec(); render(); } }
+ else if(act==='reset'){ if(confirm('풀이 기록을 모두 지울까요?')){ REC={}; saveRec(); st.idx=0; render(); } }
 });
-document.getElementById('q').addEventListener('input',function(e){ st.q=e.target.value.trim(); render(); });
-(function(){ var th=ls('te_theme'); if(th==='dark'||(!th&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){ document.body.setAttribute('data-theme','dark'); document.getElementById('btnTheme').textContent='☀️'; }
- document.getElementById('foot').innerHTML='T-Book 기출 '+APP_VERSION+' · 문항 '+EXAM_ITEMS.length+' · 외부 전송 0 · 원문 미수록 · <a href="'+TB_URL+'" style="color:var(--accent)">T-Book 본체 →</a>';
+document.addEventListener('input',function(e){ if(e.target.id==='q'){ st.q=e.target.value.trim(); st.idx=0; var v=e.target.value, p=e.target.selectionStart; render(); var el=document.getElementById('q'); if(el){ el.focus(); try{ el.setSelectionRange(p,p); }catch(_){} } } });
+document.addEventListener('keydown',function(e){
+ if(/^(INPUT|TEXTAREA)$/.test((e.target.tagName||''))) return;
+ if(st.mode!=='quiz') return;
+ if(e.key>='1'&&e.key<='4'){ pick(+e.key); }
+ else if(e.key==='ArrowRight'){ st.idx++; render(); }
+ else if(e.key==='ArrowLeft'){ st.idx--; render(); }
+});
+
+(function(){
+ var th=ls('te_theme');
+ if(th==='dark'||(!th&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){
+  document.body.setAttribute('data-theme','dark'); document.getElementById('bTheme').textContent='☀️';
+ }
+ var q=EXAM_ITEMS.filter(hasQuiz).length;
+ document.getElementById('foot').innerHTML='T-Book 기출 '+APP_VERSION+' · 전체 '+EXAM_ITEMS.length+'문항(풀 수 있는 문항 '+q+') · 외부 전송 0 · 문항 원문 미수록<br>'
+  +'답안·수사서류에 인용하기 전에는 국가법령정보센터·판례 원문을 봅니다. · <a href="'+TB_URL+'">T-Book 본체 →</a>';
  render();
  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
 })();

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--
+ T-Book 기출 — 경찰 승진시험 「출제자의 손 읽기」
+ 단일 파일. 서버 0. 외부 요청 0 (CSP connect-src 'none'). 풀이 기록은 이 기기 localStorage 「te_」 접두어에만.
+ 문항 원문은 싣지 않는다(경찰청 저작물). 발문·선택지는 쟁점만 남긴 재구성이고, 해설·판정·독해·암기·법이해·실무연결은 전부 자체 작성이다.
+ 저장소 340patrolman/tbook-exam · 본체 T-Book(traffic-app)의 확장판.
+ 규칙: 빌드 도구 없음 · 외부 폰트·CDN 없음 · 사건번호·조문번호는 대조한 것만 [확인], 나머지는 [미확인] — 지어내지 않는다.
+-->
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#002366">
+<title>T-Book 기출 v0.2 — 승진시험 출제자의 손 읽기</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+ --bg:#eef1f6;--card:#fff;--ink:#0a1931;--dim:#54627a;--faint:#8494ab;--line:#dde3ec;--line2:#eaeef4;
+ --navy:#002366;--navy2:#1f4fa8;--gold:#a9812f;
+ --ok:#15803d;--okbg:#eefaf1;--okln:#9fd8b4;
+ --no:#b3261e;--nobg:#fdf0ef;--noln:#efb2ad;
+ --warn:#8a5a06;--warnbg:#fff8e8;--warnln:#f0d79a;
+ --info:#14448f;--infobg:#eef4ff;--infoln:#bcd0f2;
+ --tag:#eaeef6;--sh:0 1px 2px rgba(10,25,49,.06);--sh2:0 6px 18px rgba(10,25,49,.10);
+}
+body[data-theme='dark']{
+ --bg:#0d1220;--card:#151d2e;--ink:#e7edf6;--dim:#a2b1c8;--faint:#7b8aa3;--line:#28324a;--line2:#1e2739;
+ --navy:#8fb0e6;--navy2:#3f6fd0;--gold:#d4a85c;
+ --ok:#5ddc93;--okbg:#0f2a1c;--okln:#1f5c3c;
+ --no:#ff8b83;--nobg:#2a1614;--noln:#6b2c26;
+ --warn:#f0c060;--warnbg:#2a2110;--warnln:#5c4715;
+ --info:#93c5fd;--infobg:#101d34;--infoln:#25406e;
+ --tag:#222d43;--sh:none;--sh2:0 8px 22px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.62;
+ font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+ padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+b,strong{font-weight:800}
+
+/* ── 상단 막대 ─────────────────────────────── */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;
+ padding:calc(9px + env(safe-area-inset-top)) 12px 9px;display:flex;align-items:center;gap:8px}
+body[data-theme='dark'] .top{background:#101a2e;border-bottom:1px solid var(--line)}
+.top .ttl{font-size:15.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+.top .sub{font-size:11px;opacity:.8;font-weight:700;white-space:nowrap}
+.top .sp{flex:1}
+.tb{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:9px;
+ padding:6px 10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tb:active{opacity:.7}
+.tb.on{background:#fff;color:var(--navy);border-color:#fff}
+body[data-theme='dark'] .tb.on{background:var(--navy);color:#0d1220}
+
+/* ── 진행 띠 ───────────────────────────────── */
+.pg{position:sticky;top:0;z-index:19;background:var(--card);border-bottom:1px solid var(--line);
+ padding:7px 12px;display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:800;color:var(--dim)}
+.pg .bar{flex:1;height:6px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:40px}
+.pg .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--navy2),var(--navy));transition:width .28s ease}
+body[data-theme='dark'] .pg .bar i{background:linear-gradient(90deg,#3f6fd0,#8fb0e6)}
+.pg .n{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.pg .sc{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg .sc .o{color:var(--ok)} .pg .sc .x{color:var(--no)}
+
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin:0 0 10px;box-shadow:var(--sh)}
+
+/* ── 알림 상자 ─────────────────────────────── */
+.box{border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.72;margin:8px 0 0;border-left:4px solid}
+.box:first-child{margin-top:0}
+.box.ok{background:var(--okbg);border-color:var(--ok)}
+.box.no{background:var(--nobg);border-color:var(--no)}
+.box.wn{background:var(--warnbg);border-color:var(--warn)}
+.box.if{background:var(--infobg);border-color:var(--info)}
+.box.gy{background:var(--tag);border-color:var(--faint)}
+
+/* ── 필터 ─────────────────────────────────── */
+.q{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);
+ color:var(--ink);font-size:15px;font-family:inherit}
+.q:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:999px;
+ padding:6px 11px;font-size:12.5px;font-weight:800;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+body[data-theme='dark'] .chip.on{background:var(--navy);color:#0d1220}
+.cnt{font-size:12px;color:var(--dim);font-weight:800;margin:9px 2px 0}
+
+/* ── 문항(풀이 모드) ───────────────────────── */
+.qh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.qh .no{font-size:11px;font-weight:900;color:var(--dim);background:var(--tag);border-radius:7px;padding:3px 8px;
+ font-variant-numeric:tabular-nums}
+.qh .tp{font-size:11px;font-weight:900;color:var(--navy2);background:var(--infobg);border:1px solid var(--infoln);
+ border-radius:7px;padding:2px 7px}
+.qh .tr{font-size:11px;font-weight:900;color:var(--warn);background:var(--warnbg);border:1px solid var(--warnln);
+ border-radius:7px;padding:2px 7px}
+.topic{font-size:12.5px;font-weight:800;color:var(--dim);letter-spacing:-.2px;margin-bottom:6px}
+.ask{font-size:16.5px;font-weight:800;line-height:1.6;letter-spacing:-.3px;margin:0 0 4px}
+.ask u{text-decoration:none;border-bottom:2.5px solid var(--no);font-weight:900;padding-bottom:1px}
+.askn{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:11px}
+
+/* 개수·조합 문제의 ㉠~㉤ 보기 상자 */
+.bx{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin:11px 0 0;background:var(--tag);
+ display:flex;flex-direction:column;gap:7px;font-size:13.6px;line-height:1.78;letter-spacing:-.15px}
+.bx>div{display:flex;gap:8px}
+.bx>div>span:first-child{flex:0 0 auto;font-weight:900;color:var(--dim)}
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+ background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+ font-size:14.2px;line-height:1.66;color:var(--ink);font-family:inherit;letter-spacing:-.2px;
+ transition:border-color .13s ease,background .13s ease}
+.opt:active{transform:scale(.995)}
+.opt .k{flex:0 0 auto;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);
+ display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:var(--dim);margin-top:1px}
+.opt .v{flex:1 1 0%;min-width:0}
+.opt:hover{border-color:var(--navy2)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--nobg);border-color:var(--no)}
+.opt.wrong .k{background:var(--no);border-color:var(--no);color:#fff}
+.opt.dim{opacity:.52}
+.opt[disabled]{cursor:default}
+.opt .tick{flex:0 0 auto;font-size:14px;font-weight:900;margin-top:2px}
+.opt.right .tick{color:var(--ok)} .opt.wrong .tick{color:var(--no)}
+
+.verdict{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:11px 12px;border-radius:12px;
+ font-size:14.5px;font-weight:900;letter-spacing:-.2px}
+.verdict.o{background:var(--okbg);color:var(--ok);border:1px solid var(--okln)}
+.verdict.x{background:var(--nobg);color:var(--no);border:1px solid var(--noln)}
+.verdict .em{font-size:19px}
+.verdict small{font-weight:800;font-size:12px;color:var(--dim);margin-left:auto;white-space:nowrap}
+
+/* ── 해설 ─────────────────────────────────── */
+.sec{border:1px solid var(--line);border-radius:12px;margin:9px 0 0;background:var(--card);overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:13.5px;font-weight:900;
+ display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:'▾';margin-left:auto;font-size:12px;color:var(--faint);transition:transform .16s}
+.sec[open]>summary::after{transform:rotate(180deg)}
+.sec>summary .ic{font-size:15px}
+.sec>summary .hint{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:0}
+.sec .in{padding:0 13px 12px;font-size:13.8px;line-height:1.85;letter-spacing:-.1px}
+.sec .in p{margin:0 0 9px}
+.sec .in p:last-child{margin-bottom:0}
+.sec.hl{border-color:var(--navy2)}
+.jd{display:flex;flex-direction:column;gap:7px}
+.jd .row{display:flex;gap:9px;font-size:13.6px;line-height:1.75;padding:8px 10px;border-radius:9px;background:var(--tag)}
+.jd .row.x{background:var(--nobg)}
+.jd .row .k{flex:0 0 auto;font-weight:900;color:var(--dim)}
+.jd .row.x .k{color:var(--no)}
+.jd .row .t{flex:1 1 0%;min-width:0}
+mark{background:#fff2a8;color:inherit;padding:0 2px;border-radius:3px;font-weight:800}
+body[data-theme='dark'] mark{background:#54460f;color:#ffe9a3}
+.kw{font-weight:900;color:var(--no);border-bottom:2px solid var(--noln)}
+body[data-theme='dark'] .kw{border-bottom-color:#6b2c26}
+.src{font-size:11.5px;color:var(--dim);line-height:1.7;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.badge{display:inline-block;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 6px;margin-right:4px}
+.badge.c{background:var(--okbg);color:var(--ok);border:1px solid var(--okln)}
+.badge.p{background:var(--infobg);color:var(--info);border:1px solid var(--infoln)}
+.badge.u{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnln)}
+
+/* ── 아래 버튼 ─────────────────────────────── */
+.nav{display:flex;gap:8px;margin:12px 0 4px}
+.btn{flex:1 1 0%;padding:13px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);
+ color:var(--ink);font-size:14.5px;font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:-.2px}
+.btn:active{opacity:.75}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+body[data-theme='dark'] .btn.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.btn.sm{flex:0 0 auto;padding:13px 16px}
+.btn[disabled]{opacity:.4;cursor:default}
+a.link{display:block;text-align:center;text-decoration:none;margin-top:9px;padding:11px;border-radius:11px;
+ border:1px solid var(--line);color:var(--navy2);font-weight:900;font-size:13.5px;background:var(--card)}
+
+/* ── 읽기 모드 목록 ────────────────────────── */
+.it{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:0 0 8px;padding:0 12px;box-shadow:var(--sh)}
+.it>summary{list-style:none;cursor:pointer;padding:11px 0;display:flex;gap:8px;align-items:flex-start;
+ font-weight:800;font-size:14.5px;line-height:1.5;letter-spacing:-.2px}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary .tag{flex:0 0 auto;font-size:10.5px;font-weight:900;color:var(--dim);background:var(--tag);
+ border-radius:6px;padding:2px 6px;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it>summary .mk{flex:0 0 auto;margin-top:2px;font-size:13px}
+.it .body{padding:1px 0 12px}
+
+.foot{font-size:11px;color:var(--faint);text-align:center;margin:20px 0 8px;line-height:1.8}
+.foot a{color:var(--navy2)}
+.hide{display:none!important}
+@media (max-width:360px){ .ask{font-size:15.5px} .opt{font-size:13.6px} }
+</style>
+</head>
+<body>
+<div class="top">
+ <span class="ttl">📝 T-Book 기출</span><span class="sub" id="subttl"></span>
+ <span class="sp"></span>
+ <button class="tb" id="bMode">풀이</button>
+ <button class="tb" id="bTheme" title="낮/밤">🌙</button>
+</div>
+<div class="pg" id="pg"></div>
+<div class="wrap">
+ <div id="app"></div>
+ <div class="foot" id="foot"></div>
+</div>
+<script>

@@ -1,0 +1,229 @@
+
+/* ───────────────────────── 앱 ─────────────────────────
+   데이터(EXAM_ITEMS)는 전부 이 파일 안에서 직접 쓴 것이라 HTML 강조 태그를 허용한다.
+   바깥에서 들어오는 값(검색어)만 esc() 로 막는다. */
+var APP_VERSION='v0.2', TB_URL='https://340patrolman.github.io/traffic-app/';
+var SUBS=['실무종합','형법','형사소송법','헌법','경찰행정학'];
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+var KNUM='①②③④⑤';
+function ansNo(a){ if(typeof a==='number') return a; var m=String(a||'').match(/[①②③④]/); return m?KNUM.indexOf(m[0])+1:0; }
+function hasQuiz(it){ return !!(it.opts&&it.opts.length>=4&&ansNo(it.ans)); }
+
+var st={mode:ls('te_mode')||'quiz', q:'', year:'all', sub:'all', etc:{}, idx:0};
+var REC={}; try{ REC=JSON.parse(ls('te_rec')||'{}'); }catch(e){ REC={}; }
+function saveRec(){ try{ ls('te_rec',JSON.stringify(REC)); }catch(e){} }
+
+/* ── 걸러내기 ── */
+function pool(){
+ var q=st.q.toLowerCase();
+ return EXAM_ITEMS.map(function(it,i){ return {it:it,i:i}; }).filter(function(r){
+  var it=r.it, rc=REC[it.id];
+  if(st.year!=='all'&&String(it.y)!==st.year) return false;
+  if(st.sub!=='all'&&it.s!==st.sub) return false;
+  if(st.etc.traffic&&!it.tr) return false;
+  if(st.etc.wrong&&!(rc&&rc.r==='x')) return false;
+  if(st.etc.todo&&rc) return false;
+  if(st.etc.chk&&it.chk!=='확인') return false;
+  if(st.mode==='quiz'&&!hasQuiz(it)) return false;
+  if(q){
+   var hay=(it.id+' '+it.topic+' '+(it.ask||'')+' '+(it.q||'')+' '+(it.opts||[]).join(' ')+' '
+     +(it.jd||[]).join(' ')+' '+(it.read||'')+' '+(it.memo||'')+' '+(it.law||'')+' '+(it.ai||'')+' '
+     +(it.prac||'')+' '+(it.src||'')+' '+(it.trap||'')).toLowerCase().replace(/<[^>]+>/g,'');
+   if(hay.indexOf(q)<0) return false;
+  }
+  return true;
+ });
+}
+
+/* ── 발문에서 함정어를 눈에 띄게 — 「않은」을 놓쳐서 틀리는 사람이 가장 많다 ── */
+/* 개수·조합 문제의 ㉠~㉥ 보기 상자 */
+function bxHtml(it){
+ if(!(it.bx&&it.bx.length)) return '';
+ return '<div class="bx">'+it.bx.map(function(x){
+  var m=String(x).match(/^([㉠㉡㉢㉣㉤㉥㉦㉧①②③④]+)\s*(.*)$/);
+  return '<div><span>'+(m?m[1]:'·')+'</span><span>'+(m?m[2]:x)+'</span></div>';
+ }).join('')+'</div>';
+}
+function askHtml(a){
+ return String(a||'')
+  .replace(/적절하지 않은/g,'적절하지 <u>않은</u>')
+  .replace(/옳지 않은/g,'옳지 <u>않은</u>')
+  .replace(/않은 것은/g,'<u>않은</u> 것은')
+  .replace(/모두 몇 개/g,'<u>모두 몇 개</u>')
+  .replace(/모두 고른/g,'<u>모두 고른</u>');
+}
+function chkBadge(c){
+ if(c==='확인') return '<span class="badge c">확인</span>국가법령정보센터·판례 원문 대조';
+ if(c==='일부') return '<span class="badge p">일부</span>일부 지문만 원문 대조';
+ return '<span class="badge u">미확인</span>통설 기준 — 답안·수사서류 인용 전 원문 대조';
+}
+
+/* ── 해설 블록(두 모드 공용) ── */
+function explain(it,openFirst){
+ var h='';
+ var jd=(it.jd||[]).map(function(x){
+  var bad=/(^|\s)(X|✗)(\s|—|$)/.test(x)||/^[①②③④㉠㉡㉢㉣㉤㉥]\s*X/.test(x);
+  var m=String(x).match(/^([①②③④㉠㉡㉢㉣㉤㉥]+)\s*(.*)$/);
+  return '<div class="row'+(bad?' x':'')+'"><span class="k">'+(m?m[1]:'·')+'</span><span class="t">'+(m?m[2]:x)+'</span></div>';
+ }).join('');
+ if(jd) h+='<details class="sec hl"'+(openFirst?' open':'')+'><summary><span class="ic">🔍</span>지문별 판정<span class="hint">넷 중 어디가 어떻게 바뀌었나</span></summary><div class="in"><div class="jd">'+jd+'</div></div></details>';
+ if(it.ai) h+='<details class="sec"><summary><span class="ic">🎯</span>출제자의 손<span class="hint">'+esc(it.trap||'')+'</span></summary><div class="in"><p>'+it.ai+'</p></div></details>';
+ if(it.read) h+='<details class="sec"><summary><span class="ic">📖</span>독해 — 어디를 보는가<span class="hint">언어영역처럼 읽기</span></summary><div class="in"><p>'+it.read+'</p></div></details>';
+ if(it.memo) h+='<details class="sec"><summary><span class="ic">🧠</span>암기 — 무엇을 외우는가<span class="hint">외울 것만 골라서</span></summary><div class="in"><p>'+it.memo+'</p></div></details>';
+ if(it.law) h+='<details class="sec"><summary><span class="ic">⚖️</span>법 이해 — 왜 이렇게 됐는가<span class="hint">취지를 알면 안 외워도 된다</span></summary><div class="in"><p>'+it.law+'</p></div></details>';
+ if(it.prac) h+='<details class="sec"><summary><span class="ic">🚓</span>실무 — 현장에서<span class="hint">시험 밖에서 쓰는 법</span></summary><div class="in"><p>'+it.prac+'</p></div></details>';
+ h+='<div class="src">📎 근거 '+esc(it.src||'')+'<br>'+chkBadge(it.chk)+'</div>';
+ if(it.go) h+='<a class="link" href="'+TB_URL+'" target="_blank" rel="noopener">🔗 T-Book 본체에서 관련 화면 보기 →</a>';
+ return h;
+}
+
+/* ── 풀이 모드 ── */
+function renderQuiz(rows){
+ var app=document.getElementById('app');
+ if(!rows.length){ app.innerHTML='<div class="card"><div class="box wn"><b>조건에 맞는 문항이 없습니다.</b><br>필터를 풀거나 「읽기」로 바꿔 보십시오. 풀이 모드에는 선택지까지 재구성이 끝난 문항만 나옵니다.</div></div>'+filterCard(); return; }
+ if(st.idx>=rows.length) st.idx=rows.length-1; if(st.idx<0) st.idx=0;
+ var it=rows[st.idx].it, rc=REC[it.id], a=ansNo(it.ans), done=!!rc;
+ var h='<div class="card">'
+  +'<div class="qh"><span class="no">'+it.y+' '+esc(it.s)+' '+it.n+'번</span>'
+  +(it.tr?'<span class="tr">🚦 교통</span>':'')
+  +'<span class="tp">'+esc(it.trap?String(it.trap).split(' ')[0]:'—')+'</span></div>'
+  +'<div class="topic">'+it.topic+'</div>'
+  +'<div class="ask">'+askHtml(it.ask||it.q)+'</div>'
+  +'<div class="askn">선택지는 쟁점만 남긴 재구성입니다. 문항 원문은 싣지 않습니다.</div>'
+ +bxHtml(it)
+  +'<div class="opts">';
+ for(var n=1;n<=it.opts.length;n++){
+  var cls='opt', tick='';
+  if(done){ if(n===a){ cls+=' right'; tick='✓'; } else if(n===rc.p){ cls+=' wrong'; tick='✗'; } else cls+=' dim'; }
+  h+='<button class="'+cls+'" data-pick="'+n+'"'+(done?' disabled':'')+'>'
+   +'<span class="k">'+KNUM[n-1]+'</span><span class="v">'+it.opts[n-1]+'</span>'
+   +(tick?'<span class="tick">'+tick+'</span>':'')+'</button>';
+ }
+ h+='</div>';
+ if(done){
+  var ok=rc.r==='o';
+  /* 「③ 3개」처럼 번호 뒤에 내용이 붙은 정답만 오른쪽에 덧붙인다. 번호만 있으면 앞에서 이미 말했으므로 되풀이하지 않는다. */
+  var extra=String(it.ans||'').replace(/^\s*[①②③④]\s*/,'').trim();
+  h+='<div class="verdict '+(ok?'o':'x')+'"><span class="em">'+(ok?'🎯':'✏️')+'</span>'
+   +(ok?'맞혔습니다 — 정답 '+KNUM[a-1]:(rc.p?'틀렸습니다 — 고른 것 '+KNUM[rc.p-1]+' · 정답 '+KNUM[a-1]:'답을 봤습니다 — 정답 '+KNUM[a-1]))
+   +(extra?'<small>'+esc(extra)+'</small>':'')+'</div>'
+   +explain(it,true);
+ } else {
+  h+='<div class="nav"><button class="btn" data-act="giveup">모르겠다 · 해설 보기</button></div>';
+ }
+ h+='<div class="nav">'
+  +'<button class="btn sm" data-act="prev"'+(st.idx<=0?' disabled':'')+'>◀</button>'
+  +'<button class="btn '+(done?'pri':'')+'" data-act="next"'+(st.idx>=rows.length-1?' disabled':'')+'>다음 문제 ▶</button>'
+  +'</div></div>';
+ app.innerHTML=h+filterCard();
+}
+
+/* ── 읽기 모드 ── */
+function renderRead(rows){
+ var app=document.getElementById('app');
+ var h=filterCard();
+ if(!rows.length){ app.innerHTML=h+'<div class="card"><div class="box wn">조건에 맞는 문항이 없습니다.</div></div>'; return; }
+ h+=rows.map(function(r){
+  var it=r.it, rc=REC[it.id], mk=rc?(rc.r==='o'?'✅':'❌'):'';
+  var body='';
+  if(hasQuiz(it)){
+   body='<div class="ask" style="font-size:14.5px">'+askHtml(it.ask||'')+'</div>'+bxHtml(it)+'<div class="opts">'
+    +it.opts.map(function(o,n){ var isA=(n+1)===ansNo(it.ans);
+      return '<div class="opt'+(isA?' right':'')+'" style="cursor:default"><span class="k">'+KNUM[n]+'</span><span class="v">'+o+'</span>'+(isA?'<span class="tick">✓</span>':'')+'</div>'; }).join('')
+    +'</div>';
+  } else {
+   body='<div class="box gy"><b>문제 요지</b> — '+(it.q||'')+'</div>'
+     +'<div class="box ok" style="margin-top:8px"><b>정답 '+esc(it.ans)+'</b></div>';
+  }
+  return '<details class="it"'+(st.q?' open':'')+'><summary>'
+   +'<span class="tag">'+it.y+' '+esc(it.s)+' '+it.n+'</span>'
+   +'<span>'+(it.tr?'🚦 ':'')+it.topic+'</span>'
+   +(mk?'<span class="mk">'+mk+'</span>':'')+'</summary><div class="body">'+body+explain(it,false)+'</div></details>';
+ }).join('');
+ app.innerHTML=h;
+}
+
+/* ── 필터 카드 ── */
+function filterCard(){
+ var ys={}; EXAM_ITEMS.forEach(function(i){ ys[i.y]=1; });
+ var yr=[{k:'all',t:'전 연도'}].concat(Object.keys(ys).sort().reverse().map(function(y){ return {k:y,t:y+'년'}; }));
+ var have={}; EXAM_ITEMS.forEach(function(i){ have[i.s]=1; });
+ var sb=[{k:'all',t:'전 과목'}].concat(SUBS.filter(function(s){ return have[s]; }).map(function(s){ return {k:s,t:s}; }));
+ function chips(arr,cur,attr){ return arr.map(function(v){ return '<span class="chip'+(v.k===cur?' on':'')+'" data-'+attr+'="'+esc(v.k)+'">'+esc(v.t)+'</span>'; }).join(''); }
+ var etc=[['traffic','🚦 교통만'],['todo','⬜ 안 푼 것'],['wrong','❌ 틀린 것'],['chk','✅ 근거 확인분']];
+ return '<details class="card" id="fc"'+(st.q?' open':'')+'><summary style="list-style:none;cursor:pointer;font-weight:900;font-size:13.5px">🔍 찾기 · 골라 풀기</summary>'
+  +'<input class="q" id="q" placeholder="쟁점·조문·키워드 (예: 개인형 이동장치, 음주측정, 전원합의체)" value="'+esc(st.q)+'" style="margin-top:9px">'
+  +'<div class="chips">'+chips(yr,st.year,'year')+'</div>'
+  +'<div class="chips">'+chips(sb,st.sub,'sub')+'</div>'
+  +'<div class="chips">'+etc.map(function(e){ return '<span class="chip'+(st.etc[e[0]]?' on':'')+'" data-etc="'+e[0]+'">'+e[1]+'</span>'; }).join('')+'</div>'
+  +'<div class="cnt" id="cnt"></div>'
+  +'<div class="chips"><span class="chip" data-act="reset">기록 지우기</span></div>'
+  +'</details>';
+}
+
+/* ── 진행 띠 ── */
+function paintPg(rows){
+ var all=EXAM_ITEMS.filter(hasQuiz), done=0, right=0;
+ all.forEach(function(it){ var r=REC[it.id]; if(r){ done++; if(r.r==='o') right++; } });
+ var pct=all.length?Math.round(done/all.length*100):0;
+ var pos=st.mode==='quiz'&&rows.length?('<span class="n">'+(st.idx+1)+' / '+rows.length+'</span>'):('<span class="n">'+rows.length+'문항</span>');
+ document.getElementById('pg').innerHTML=pos
+  +'<span class="bar"><i style="width:'+pct+'%"></i></span>'
+  +'<span class="sc"><span class="o">○'+right+'</span> <span class="x">✗'+(done-right)+'</span> / '+all.length+'</span>';
+ document.getElementById('subttl').textContent=st.mode==='quiz'?'풀이':'읽기';
+ var c=document.getElementById('cnt'); if(c) c.textContent=rows.length+'문항 · 전체 '+EXAM_ITEMS.length+'문항 중 풀 수 있는 문항 '+all.length;
+}
+
+function render(){
+ var rows=pool();
+ (st.mode==='quiz'?renderQuiz:renderRead)(rows);
+ paintPg(rows);
+ document.getElementById('bMode').textContent=st.mode==='quiz'?'읽기':'풀이';
+ document.getElementById('bMode').classList.toggle('on',st.mode==='quiz');
+ window.scrollTo({top:0});
+}
+
+/* ── 조작 ── */
+function pick(n){
+ var rows=pool(); if(!rows.length) return; var it=rows[st.idx].it; if(!it||REC[it.id]) return;
+ REC[it.id]={p:n,r:(n===ansNo(it.ans)?'o':'x'),t:Date.now()}; saveRec(); render();
+}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-pick],[data-act],[data-year],[data-sub],[data-etc],#bMode,#bTheme');
+ if(!t) return;
+ if(t.id==='bTheme'){ var d=document.body.getAttribute('data-theme')==='dark'; document.body.setAttribute('data-theme',d?'':'dark'); ls('te_theme',d?'light':'dark'); t.textContent=d?'🌙':'☀️'; return; }
+ if(t.id==='bMode'){ st.mode=(st.mode==='quiz'?'read':'quiz'); ls('te_mode',st.mode); st.idx=0; render(); return; }
+ if(t.hasAttribute('data-pick')){ pick(+t.getAttribute('data-pick')); return; }
+ if(t.hasAttribute('data-year')){ st.year=t.getAttribute('data-year'); st.idx=0; render(); return; }
+ if(t.hasAttribute('data-sub')){ st.sub=t.getAttribute('data-sub'); st.idx=0; render(); return; }
+ if(t.hasAttribute('data-etc')){ var k=t.getAttribute('data-etc'); st.etc[k]=!st.etc[k]; st.idx=0; render(); return; }
+ var act=t.getAttribute('data-act');
+ if(act==='prev'){ st.idx--; render(); }
+ else if(act==='next'){ st.idx++; render(); }
+ else if(act==='giveup'){ var rows=pool(); if(rows.length){ var it=rows[st.idx].it; REC[it.id]={p:0,r:'x',t:Date.now()}; saveRec(); render(); } }
+ else if(act==='reset'){ if(confirm('풀이 기록을 모두 지울까요?')){ REC={}; saveRec(); st.idx=0; render(); } }
+});
+document.addEventListener('input',function(e){ if(e.target.id==='q'){ st.q=e.target.value.trim(); st.idx=0; var v=e.target.value, p=e.target.selectionStart; render(); var el=document.getElementById('q'); if(el){ el.focus(); try{ el.setSelectionRange(p,p); }catch(_){} } } });
+document.addEventListener('keydown',function(e){
+ if(/^(INPUT|TEXTAREA)$/.test((e.target.tagName||''))) return;
+ if(st.mode!=='quiz') return;
+ if(e.key>='1'&&e.key<='4'){ pick(+e.key); }
+ else if(e.key==='ArrowRight'){ st.idx++; render(); }
+ else if(e.key==='ArrowLeft'){ st.idx--; render(); }
+});
+
+(function(){
+ var th=ls('te_theme');
+ if(th==='dark'||(!th&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){
+  document.body.setAttribute('data-theme','dark'); document.getElementById('bTheme').textContent='☀️';
+ }
+ var q=EXAM_ITEMS.filter(hasQuiz).length;
+ document.getElementById('foot').innerHTML='T-Book 기출 '+APP_VERSION+' · 전체 '+EXAM_ITEMS.length+'문항(풀 수 있는 문항 '+q+') · 외부 전송 0 · 문항 원문 미수록<br>'
+  +'답안·수사서류에 인용하기 전에는 국가법령정보센터·판례 원문을 봅니다. · <a href="'+TB_URL+'">T-Book 본체 →</a>';
+ render();
+ if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
+})();
+</script>
+</body>
+</html>
