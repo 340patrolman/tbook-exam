@@ -2,7 +2,26 @@
 /* ───────────────────────── 앱 ─────────────────────────
    데이터(EXAM_ITEMS)는 전부 이 파일 안에서 직접 쓴 것이라 HTML 강조 태그를 허용한다.
    바깥에서 들어오는 값(검색어)만 esc() 로 막는다. */
-var APP_VERSION='v0.2', TB_URL='https://340patrolman.github.io/traffic-app/';
+var APP_VERSION='v0.3', TB_URL='https://340patrolman.github.io/traffic-app/';
+/* T-Book 본체의 화면 이름. 주소 뒤에 #화면아이디 를 붙이면 새 탭이 그 화면으로 바로 열린다.
+   여기 없는 아이디는 이름 대신 아이디를 그대로 보여 주고, 링크는 그래도 걸린다. */
+var TB_PAGE={laws:'법령DB',precedent:'판례',checklist:'점검 순서',enforce:'단속처리',
+ drunk:'음주',unlicense:'무면허',banned:'통행금지',noinsure:'무보험',
+ accident:'12대 중과실 판별',acc_hub:'사고처리 허브',acc_types:'각종사고',
+ doc_manual:'서류 매뉴얼',doc_needed:'필요서류',doc_quick:'서류 빠른찾기',
+ rep1:'최초보고',rep2:'발생보고',rep3:'언론예상보고',rep_manual:'보고 체계',
+ cctv:'실시간CCTV',traffic_fac:'교통시설 개선요청',sop_daily:'교통근무',
+ sop_dogma:'2차사고 철칙',sop_matrix:'사고유형별',sop_taas:'TAAS 사고분석',
+ sop_jurisdiction:'관할구간',civil_remedy:'배상청구',civil_answer:'민원 표준답변',
+ police_gen:'지역경찰',loc_crime:'죄명·체포',loc_case:'변사·여청·풍속',loc_work:'지역경찰 실무노트',
+ loc_all:'실무노트',co_psych:'현장심리',co_excuse:'현장대응멘트',co_legal:'법적대응',
+ det_photo:'채증판별',voice:'음성·블박',video:'블박분석',edu:'교육자료',shift_cal:'교대근무표'};
+/* 문항의 go.p 가 가리키는 T-Book 화면으로 바로 여는 주소 */
+function tbLink(go){
+ if(!go) return TB_URL;
+ var p=String(go.p||'').replace(/[^a-z0-9_]/gi,'');
+ return p?(TB_URL+'#'+p):TB_URL;
+}
 var SUBS=['실무종합','형법','형사소송법','헌법','경찰행정학'];
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
@@ -74,7 +93,10 @@ function explain(it,openFirst){
  if(it.law) h+='<details class="sec"><summary><span class="ic">⚖️</span>법 이해 — 왜 이렇게 됐는가<span class="hint">취지를 알면 안 외워도 된다</span></summary><div class="in"><p>'+it.law+'</p></div></details>';
  if(it.prac) h+='<details class="sec"><summary><span class="ic">🚓</span>실무 — 현장에서<span class="hint">시험 밖에서 쓰는 법</span></summary><div class="in"><p>'+it.prac+'</p></div></details>';
  h+='<div class="src">📎 근거 '+esc(it.src||'')+'<br>'+chkBadge(it.chk)+'</div>';
- if(it.go) h+='<a class="link" href="'+TB_URL+'" target="_blank" rel="noopener">🔗 T-Book 본체에서 관련 화면 보기 →</a>';
+ if(it.go){
+  var _gn=TB_PAGE[it.go.p]||it.go.p, _gq=it.go.q?(' — '+esc(it.go.q)):'';
+  h+='<a class="link" href="'+tbLink(it.go)+'" target="_blank" rel="noopener">🔗 T-Book 「'+esc(_gn)+'」 화면 열기'+_gq+' →</a>';
+ }
  return h;
 }
 
